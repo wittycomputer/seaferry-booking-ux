@@ -38,8 +38,17 @@ html{scroll-padding-block:12px 100px}
 .route-fields [data-act=swap]:hover,.tour-link:hover{background:#d0eeea}
 .field select,.field input,.btn,.choice,.room .tour-link{min-height:44px}
 .field select,.field input{font-weight:600}
-.fields.date-row:has([data-form=back]){grid-template-columns:repeat(3,minmax(0,1fr))}
-#app .date-row .field:last-child{grid-column:auto}
+.date-row>.field:only-child,.transport-fields>.field:only-child,.transport-fields>.field:nth-child(3):last-child{grid-column:1/-1}
+.transport-fields{padding:12px;background:#f0f8f8;border-radius:10px;align-items:end}
+.transport-fields .field{color:var(--accent-dark)}
+.transport-fields+.notice{word-break:keep-all;overflow-wrap:anywhere}
+.transport-fields:has([data-form=vehicleCount]){grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}
+.transport-fields:has([data-form=vehicleLoad]){grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:440px){
+ .category-row+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .fields.transport-fields:has([data-form=vehicleLoad]){grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+ .transport-fields:has([data-form=vehicleLoad])>.field:nth-child(n+3){grid-column:1/-1}
+}
 .fields.category-row{border-top:1px solid #e1eaed;padding-top:15px}
 .purpose-options .choice{padding:7px 5px}
 .choice[aria-pressed=true]:not(.purpose .choice){border-color:#72bbb8;color:#00545a;background:#e4f5f3}
@@ -108,8 +117,7 @@ html{scroll-padding-block:12px 100px}
  .hero h1{font-size:1.42rem}.hero .context{font-size:.74rem}
  .bar .brand{font-size:1rem;gap:6px}.brand svg{width:26px}.bar nav{gap:2px}
  .bar nav a{padding:8px 7px}
- .fields.date-row:has([data-form=back]){grid-template-columns:repeat(2,minmax(0,1fr))}
- #app .date-row:has([data-form=back]) .field:last-child{grid-column:1/-1}
+ .fields.transport-fields{padding:10px}
  .journey-dock:has(.dock-legs) .primary{min-width:auto;padding-inline:11px}
  .journey-dock:has(.dock-legs) .primary:after{display:none}
  #cancel-review .actions{gap:6px}

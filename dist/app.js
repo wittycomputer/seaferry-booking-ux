@@ -52,22 +52,41 @@ const tourButton=(ship,room="",label="3D 둘러보기")=>'<button type="button" 
 const counts=(max,unit,start=0)=>Array.from({length:max+1-start},(_,i)=>[i+start,(i+start)+unit]);
 const choices=(act,name,values,active)=>'<div class="choices" role="group" aria-label="'+name+'">'+Object.entries(values).map(([id,label])=>'<button type="button" class="choice" data-act="'+act+'" data-value="'+id+'" aria-pressed="'+(id===active)+'" data-active="'+(id===active)+'">'+label+'</button>').join("")+'</div>';
 const services={normal:{normal:"여객만",car:"여객과 차량"},cargo:{cargo:"화물차",bicycle:"자전거",motor:"바이크",delivery:"내 차만 보내기"},discount:{blood:"헌혈",student:"수험생",partner:"제휴업체"},pet:{pet:"반려동물"}};
-const vehicles={none:"여객만",compact:"경차",standard:"승용차",suv:"SUV",ev:"전기차",truck:"1톤",bike:"바이크",freight:"화물차"};
+const vehicles={none:"없음",compact:"경차",standard:"승용차",suv:"SUV · 승합",ev:"전기차",truck:"1톤 화물차",bike:"바이크",freight:"화물차"};
 const newService=(s,v)=>{
  s.service=v;s.proof=false;
  s.vehicle=({car:"standard",motor:"bike",cargo:"freight",delivery:"standard"})[v]||"none";
+ Object.assign(s,{vehicleCount:1,vehicleModel:0,vehicleLoad:"empty",handoff:"terminal",carsByLeg:{}});
  s.pets=Number(v==="pet");s.bikes=Number(v==="bicycle");s.fare={};
 };
+function transportFields(s,optional=false){
+ const kind=s.service;
+ const fields=body=>'<div class="fields transport-fields">'+body+'</div>';
+ if(!optional&&kind==="bicycle")return fields(select("bikes","자전거 대수",counts(10,"대",1),s.bikes));
+ if(!optional&&!["car","cargo","motor","delivery"].includes(kind))return "";
+ const quantity=label=>select("vehicleCount",label,counts(50,"대",1),s.vehicleCount);
+ const models=label=>select("vehicleModel",label,Vehicles.modelsFor(s.vehicle).map(([id,name])=>[id,name.replace(/^바이크 /,"")]),s.vehicleModel);
+ if(kind==="motor")return fields(models("바이크 배기량")+quantity("바이크 대수"));
+ if(kind==="cargo")return fields(
+   select("vehicle","화물차 구분",[["truck","1톤"],["freight","2.5톤 이상·특장"]],s.vehicle)+quantity("화물차 대수")+
+   models("톤수·차량명")+select("vehicleLoad","적재 상태",Vehicles.loads,s.vehicleLoad));
+ const delivery=kind==="delivery";
+ const options=Object.entries(vehicles).filter(([key])=>!delivery||!["none","truck","freight"].includes(key));
+ return fields(select("vehicle",delivery?"탁송 차종":optional?"동반 차량":"차량 종류",options,s.vehicle)+
+   (s.vehicle!=="none"?quantity(delivery?"탁송 대수":"차량 대수"):"")+
+   (delivery?select("handoff","탁송 방법",Vehicles.handoffs,s.handoff):""));
+}
 function servicePanel(s){
  let html=s.purpose==="pet"?"":choices("service","세부 유형",services[s.purpose],s.service);
+ html+=transportFields(s);
  const info={
   blood:"승선일 기준 최근 3개월 내 헌혈 증빙이 필요합니다. 이코노미·다인침대 최대 4인, 평일 30%·주말 20% 예시입니다. 연휴·특송 기간 등은 공식 제외일을 확인하세요.",
   student:"2026.11.20~12.31 목포 ↔ 제주 이코노미에 한해 수험생과 동반 1인까지 50%를 적용합니다. 수험표가 필요합니다.",
   partner:"제휴 기관과 행사 운영 여부를 공식 안내에서 확인하세요. 예시에서는 할인 전 운임을 표시합니다.",
-  cargo:"항차 선택 후 톤수와 적재 상태를 지정하세요. 화물 전용선과 특수 화물은 선사에 문의하세요.",
+  cargo:"항차를 고른 뒤 차량별로 톤수와 적재 상태를 변경할 수 있습니다.",
   delivery:"승객 없이 차만 보내는 탁송 견적 예시입니다. 실제 인수·인계는 탁송업체와 진행합니다.",
   motor:"항차별로 바이크 선적 공간을 확인합니다. 일반 승용차와 요금이 다릅니다.",
-  bicycle:"자전거 대수를 고른 뒤 항차별로 캐리어와 선적 조건을 확인하세요."
+  bicycle:"캐리어와 전동킥보드는 항차를 고른 뒤 추가할 수 있습니다."
  };
  if(info[s.service])html+='<div class="notice">'+info[s.service]+' '+(s.service==="delivery"?external("https://www.seaferry.co.kr/counter.php","탁송 접수처"):official("p201","공식 예약 안내"))+'</div>';
  if(s.service==="partner")html+=select("partner","제휴 구분",["A","B","C","D","E"].map((a,i)=>[a,a+" · "+["관세청 등","한국전력공사 등","코레일 등","4·3 희생자 유가족 등","전남 사랑애 서포터즈"][i]]),s.partner);
@@ -78,10 +97,19 @@ function extras(s){
  if(s.service==="delivery")return "";
  const fares=M.passengers(s).filter(x=>x.type!=="infant");
  const custom=fares.filter(x=>s.fare[x.key]&&s.fare[x.key]!== (x.type==="adult"?"standard":x.type)).length;
+ const extraCar=s.purpose==="pet"||s.purpose==="discount"||s.service==="bicycle";
+ const extraBikes=s.service!=="bicycle";
+ const petFields='<div class="fields">'+select("pets","반려동물",counts(6,"마리",s.purpose==="pet"?1:0),s.pets)+
+  (s.pets?select("petType","동반 동물",[["dog","반려견"],["cat","반려묘"],["other","기타 · 선사 문의"]],s.petType)+select("kg","가장 무거운 동물",counts(60,"kg",1),s.kg):"")+'</div>'+
+  (s.pets?'<div class="notice">케이지를 준비하고 펫 전용 객실을 선택해 주세요. '+official("p201&tab=pet","펫 여권·전용 케이지 안내")+'</div>':"");
+ const hasExtra=(extraCar&&s.vehicle!=="none")||(extraBikes&&s.bikes)||(s.purpose!=="pet"&&s.pets);
+ const extrasTitle=s.purpose==="pet"?"동반 차량 · 추가 선적":extraCar?"반려동물 · 동반 차량 · 추가 선적":"반려동물 · 추가 선적";
  return '<div class="fields three">'+num("adult","성인")+num("child","소아")+num("infant","유아")+'</div>'+
  '<details class="fold" id="fare-options"><summary>승객별 표종·할인'+(custom?" · "+custom+"명 적용":"")+'</summary><p class="mini">유아는 12개월 미만입니다. 소아무임은 소아에서 고르세요. 할인율은 체험용이며 이코노미 기준으로 계산합니다. 객실 단위 요금에 개인 할인은 적용되지 않습니다.</p><div class="fields">'+fares.map(p=>select("fare:"+p.key,p.label,Object.entries(M.tickets).filter(([id])=>id!=="infant"&&(["child","twelve","free"].includes(id)===(p.type==="child"))).map(([id,[name]])=>[id,name]),p.fare)).join("")+'</div></details>'+
- '<div class="fields">'+select("pets","반려동물",counts(6,"마리",s.purpose==="pet"?1:0),s.pets)+select("bikes","자전거",counts(10,"대",s.service==="bicycle"?1:0),s.bikes)+'</div>'+
- (s.pets?'<div class="fields">'+select("petType","동반 동물",[["dog","반려견"],["cat","반려묘"],["other","기타 · 선사 문의"]],s.petType)+select("kg","가장 무거운 동물",counts(60,"kg",1),s.kg)+'</div><div class="notice">케이지를 준비하고 펫 전용 객실을 선택해 주세요. '+official("p201&tab=pet","펫 여권·전용 케이지 안내")+'</div>':"");
+ (s.purpose==="pet"?petFields:"")+
+ '<details class="fold" id="extras-'+s.service+'"'+(hasExtra?' open':'')+'><summary>'+extrasTitle+(hasExtra?" · 선택됨":"")+'</summary>'+
+ (s.purpose==="pet"?"":petFields)+(extraCar?transportFields(s,true):"")+
+ (extraBikes?select("bikes","추가 자전거 대수",counts(10,"대"),s.bikes):"")+'</details>';
 }
 function vesselPreview(ship){
  const ref=ship==="sm"?"eco":"suite";
@@ -93,13 +121,9 @@ function vesselPreview(ship){
 function plan(s){
  const ports=M.ROUTES[s.route];
  const shipIds=M.schedule[s.route].map(x=>x[0]);
- let vehicleOptions=Object.entries(vehicles);
- if(s.service==="motor")vehicleOptions=vehicleOptions.filter(([v])=>v==="bike");
- if(s.service==="cargo")vehicleOptions=vehicleOptions.filter(([v])=>["freight","truck"].includes(v));
- if(s.service==="delivery")vehicleOptions=vehicleOptions.filter(([v])=>!["none","freight","truck"].includes(v));
  return '<div class="plan-title"><h2>여정 조건</h2>'+choices("trip","여정 형태",{one:"편도",round:"왕복"},s.trip)+'</div>'+
  '<div class="fields route-fields">'+select("route","항로",Object.entries(ROUTE_NAMES),s.route)+'<button type="button" data-act="swap" aria-label="출발지와 도착지 바꾸기" title="출발지와 도착지 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" width="20" height="20"><path d="m15 3 5 5H4m5 13-5-5h16"/></svg></button>'+select("reverse","가는 방향",[["out",ports[0]+" → "+ports[1]],["in",ports[1]+" → "+ports[0]]],s.reverse)+'</div>'+
- '<div class="fields date-row">'+field("out","가는 날","date",s.out)+(s.trip==="round"?field("back","오는 날","date",s.back):"")+select("vehicle","차량",vehicleOptions,s.vehicle)+'</div><div class="fields category-row">'+
+ '<div class="fields date-row">'+field("out","가는 날","date",s.out)+(s.trip==="round"?field("back","오는 날","date",s.back):"")+'</div><div class="fields category-row">'+
  '<div class="field purpose" role="group" aria-labelledby="purpose-label"><span id="purpose-label">예약 유형</span><div class="purpose-options">'+
  Object.entries(PURPOSES).map(([key,label])=>'<button type="button" class="choice" data-act="purpose" data-value="'+key+'" aria-pressed="'+(s.purpose===key)+'">'+label+'</button>').join("")+'</div></div></div>'+
  servicePanel(s)+
@@ -112,7 +136,9 @@ function bookAside(){
  const s=S.form,trips=chosen();
  return '<aside class="aside card"><h2>나의 여정</h2>'+kv("항로",direction(s))+kv("가는 날",esc(s.out))+(s.trip==="round"?kv("오는 날",esc(s.back)):"")+kv("여정",s.trip==="round"?"왕복":"편도")+kv("예약",services[s.purpose][s.service]||"여객")+
  (s.service==="delivery"?"":kv("승객","성인 "+s.adult+" · 소아 "+s.child+" · 유아 "+s.infant))+
- (s.pets?kv("반려동물",s.pets+"마리"):"")+(s.bikes?kv("자전거",s.bikes+"대"):"")+
+ (s.pets?kv("반려동물",s.pets+"마리"):"")+
+ (!trips.length&&s.vehicle!=="none"?kv("차량·선적",vehicles[s.vehicle]+" "+s.vehicleCount+"대"):"")+
+ (!trips.length&&s.bikes?kv("자전거",s.bikes+"대"):"")+
  trips.map(t=>kv(legName(t.leg),t.ship+"<br>"+esc(t.day)+" "+t.time)+(M.heads(s)?kv("객실",M.roomLabel(s,t)||"선택 필요"):"")+kv("차량·선적",esc(Vehicles.summary(s,t)||"없음"))).join("")+
  (trips.length?total(M.sum(M.lines(s,trips,S.extra))):'<p class="mini qs">항차와 객실을 선택하면 예상 금액을 볼 수 있습니다.</p>')+
  '<details class="fold"><summary>공식 안내 바로가기</summary><div class="guide">'+[["p201","예약 유형"],["p101","운임표"],["p702","오늘의 운항"],["p703","주간 일정"],["p401","승선 절차"],["p402","차량 선적"],["p403","탁송"],["p404","교통약자"],["p405","반려동물"],["p406","바이크"],["p407","자전거"],["p902","예약 조회·취소"]].map(([c,n])=>official(c,n)).join("")+'</div></details></aside>';
@@ -126,7 +152,7 @@ function cabinPanel(s,t){
  const toggle=(key,text,on)=>'<button class="quick-filter" type="button" data-act="'+key+'" data-value="'+t.leg+'" aria-pressed="'+on+'">'+text+'</button>';
  return '<div class="cabin-panel" id="cabins-'+t.leg+'"><div class="row"><h3>'+legName(t.leg)+' 객실·좌석</h3>'+tourButton(t.vessel,"","선내 3D")+'</div>'+
  '<p class="mini selected-ship">'+esc(t.ship)+' · '+t.time+' 출항'+(t.time==="01:00"?' · 새벽 출항 유의':'')+'</p>'+
- (s.vehicle!=="none"||s.bikes?'<button type="button" class="to-vehicle" data-go="vehicle-'+t.leg+'">차량·자전거 선적 바로가기 ↓</button>':"")+
+ (s.vehicle!=="none"||s.bikes?'<button type="button" class="to-vehicle" data-go="vehicle-'+t.leg+'">'+esc(Vehicles.summary(s,t))+' · 선적 정보 확인</button>':"")+
  RoomPicker.proposals(s,t,a)+RoomPicker.panel(s,t,a)+
   choices("filter-"+t.leg,"객실 필터",{all:"전체보기",pet:"펫 동반",plain:"펫 미동반"},filter)+
  '<div class="room-order">'+toggle("available","선택 가능만",available)+toggle("price","낮은 표시가순",low)+'<span class="mini" aria-live="polite">'+cards.length+'종</span></div>'+
@@ -193,7 +219,10 @@ function bookPage(){
   const selected=chosen(),bill=M.lines(s,selected,S.extra);
   panel='<h2>결제 전 확인</h2>'+selected.map(t=>kv(legName(t.leg),describe(t)+" ~ "+t.arrival+"<br>"+t.ship)+(M.heads(s)?kv("객실",M.roomLabel(s,t)):"")+kv("차량·선적",esc(Vehicles.summary(s,t)||"없음"))).join("")+
    '<details class="fold" open id="bill"><summary>승객·객실·차량별 금액</summary>'+renderLines(bill)+'</details>'+
-   ["여객·객실","차량","자전거"].map((label,i)=>kv(label,won(M.sum(bill.filter(x=>(x.type==="car"?1:x.type==="bicycle"?2:0)===i))))).join("")+total(M.sum(bill))+
+   ["여객·객실","차량","자전거·전동킥보드"].map((label,i)=>{
+     const lines=bill.filter(x=>(x.type==="car"?1:x.type==="bicycle"?2:0)===i);
+     return lines.length?kv(label,won(M.sum(lines))):"";
+   }).join("")+total(M.sum(bill))+
    '<p class="mini">예시 운임입니다. 실제 예약과 결제는 이루어지지 않습니다.</p>'+Checkout.render(s)+
    (S.notice?'<div class="notice warn" role="status">'+esc(S.notice)+'</div>':"")+
    '<div class="actions">'+(S.payPending?"":button("항차로","back"))+(S.payPending?button("결제 상태 확인","pay-status","","primary"):button(s.checkout?.payment==="bank"?"모의 가상계좌 예약":S.preset==="fail"&&S.resolved?"테스트 결제 재시도":"테스트 결제","pay","","primary"))+'</div>';
@@ -351,7 +380,7 @@ function preload(id){
  switchTab("book");
  reset();S.preset=id;
  if(id==="round"){Object.assign(S.form,{service:"car",trip:"round",adult:2,child:1,vehicle:"standard"});}
- if(id==="car-full"){S.form.vehicle="standard";S.step=1;}
+ if(id==="car-full"){newService(S.form,"car");S.step=1;}
  if(id==="sold"){S.step=1;}
  if(id==="invalid"){S.form.adult=0;}
  if(id==="special"){S.form.purpose="pet";newService(S.form,"pet");}
@@ -375,8 +404,12 @@ function updateForm(el){
    RoomPicker.adjust(s,chosen().find(x=>x.leg===leg),id,form,Number(v));
  }else{
    if(form==="fare")s.fare[leg]=v;
-   else s[form]=el.type==="checkbox"?el.checked:["adult","child","infant","pets","kg","bikes"].includes(form)?Number(v):v;
-   if(form==="vehicle"&&s.purpose==="normal")s.service=s.vehicle==="none"?"normal":"car";
+   else s[form]=el.type==="checkbox"?el.checked:["adult","child","infant","pets","kg","bikes","vehicleModel","vehicleCount"].includes(form)?Number(v):v;
+   if(form==="vehicle"){
+     s.vehicleModel=0;
+     if(s.vehicle==="none")s.vehicleCount=1;
+     if(s.purpose==="normal")s.service=s.vehicle==="none"?"normal":"car";
+   }
    if(form==="route"){S.chosen={};s.rooms={};S.filters={};}
    if(form==="out"||form==="back")delete S.chosen[form==="out"?"O":"R"];
  }

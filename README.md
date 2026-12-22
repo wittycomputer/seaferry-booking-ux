@@ -74,6 +74,33 @@
 
 두 버전의 시안을 비교한 [측정 기록](docs/mobile-metrics.json)입니다. 실제 선사 사이트의 성능이나 사용자의 예약 완료 시간, 전환율은 측정하지 않았습니다.
 
+### 예약 유형에 맞춰 바뀌는 선적 입력란
+
+이전 화면에서는 차종 선택이 날짜 옆에 있고 승객 수 아래에 자전거 대수가 항상 표시됐습니다. 이제 예약 유형 바로 아래에서 선적할 대상과 대수를 확인할 수 있습니다.
+
+<table>
+  <tr><th>여객과 차량</th><th>화물차</th></tr>
+  <tr>
+    <td valign="top"><img width="340" src="docs/images/transport-car.png" alt="SUV와 차량 1대 선택"></td>
+    <td valign="top"><img width="340" src="docs/images/transport-cargo.png" alt="4.5톤 단축 화물차 1대와 짐이 있는 영차 선택"></td>
+  </tr>
+  <tr><th>바이크</th><th>내 차만 보내기</th></tr>
+  <tr>
+    <td valign="top"><img width="340" src="docs/images/transport-motor.png" alt="바이크 배기량 500cc와 1대 선택"></td>
+    <td valign="top"><img width="340" src="docs/images/transport-delivery.png" alt="탁송할 승용차 1대와 항구 인계 및 인수 선택"></td>
+  </tr>
+</table>
+
+<details>
+<summary>자전거를 싣거나 차량과 자전거를 함께 예약하는 방법</summary>
+
+<img width="340" src="docs/images/transport-bicycle.png" alt="자전거 2대 선택">
+
+자전거만 싣는 경우 ‘화물·자전거·탁송’에서 ‘자전거’를 선택합니다. 차량도 함께 싣는 경우 ‘여객과 차량’에서 차종과 대수를 고른 뒤 ‘반려동물 · 추가 선적’을 열어 자전거를 추가합니다.
+</details>
+
+여정 조건에서 고른 값은 가는 편과 오는 편에 각각 적용됩니다. 항차 선택 후에는 구간별로 차량명과 적재 상태 등을 따로 수정할 수 있습니다. 뒤로 갔다가 같은 조건으로 다시 조회하면 구간별 변경 내역을 유지합니다.
+
 ## 2. 긴 목록을 건너뛰는 왕복 예약
 
 <table>
@@ -209,9 +236,11 @@ node tests/regression.cjs
 node tests/responsive.cjs
 node tests/tour-back.cjs
 node tests/booking-back.cjs
+node tests/transport.cjs
 ```
 
 - [예약·취소 검증](tests/regression.cjs)에서 편도와 왕복, 차량, 반려동물, 결제 오류, 취소 제한 등 49개 시나리오를 통과했습니다.
+- [선적 검증](tests/transport.cjs)에서 차량 2대, 화물차, 바이크, 탁송, 자전거의 입력란과 모의 요금, 뒤로가기와 유형 전환을 확인했습니다.
 - [화면 검증](tests/responsive.cjs)에서 320×640, 390×844, 768×1024, 1366×768 크기로 58개 화면 상태와 55회 조작을 확인했습니다. `FERRY_QA_METRICS=1`을 지정하면 모바일 버튼 위치를 출력합니다.
 - 브라우저 자동화로 측정한 결과입니다. 실제 여객선 고객 대상의 사용자 조사, iOS·Android 실물 기기 시험, 선사 운영 시스템 연동은 별도 검증이 필요합니다.
 

@@ -11,7 +11,8 @@
   const names={adult:"성인",child:"소아",infant:"유아"};
   const tickets={standard:["정액",1],jeju:["제주도민",.8],student:["중고생",.9],group:["일반단체 · 20명 이상",.9],senior:["경로",.8],light:["장애인 경증",.8],military:["현역 군인",.9],severe:["장애인 중증",.5],veteran:["유공자 1~5급",0],merit:["유공자 6급 이상",.5],sea:["바다로티켓",.5],child:["일반소아",.5],twelve:["초등생 만 12세",.5],free:["소아무임 · 12~24개월 미만",0],infant:["유아 · 12개월 미만",0]};
   const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
-  function initial(){return {...defaults,out:dateOffset(4),back:dateOffset(6),fare:{},rooms:{},carsByLeg:{}};}
+  function initial(){return {...defaults,out:dateOffset(4),back:dateOffset(6),fare:{},rooms:{},carsByLeg:{},
+    vehicleCount:1,vehicleModel:0,vehicleLoad:"empty",handoff:"terminal"};}
   function passengers(s){
     if(s.service==="delivery")return [];
     return Object.keys(names).flatMap(type=>Array.from({length:s[type]},(_,i)=>{
@@ -33,7 +34,8 @@
     if(s.service==="student"&&(s.route!=="mokpo"||s.out<"2026-11-20"||(s.trip==="round"?s.back:s.out)>"2026-12-31"))return "수험생 행사는 2026년 11월 20일~12월 31일 목포 ↔ 제주 구간입니다. 다른 날짜라면 일반 예약을 선택해 주세요.";
     if(s.service==="blood"&&s.route==="chuja")return "추자 ↔ 제주 구간은 헌혈 할인 대상에서 제외됩니다.";
     if(s.purpose==="discount"&&!s.proof)return "할인 대상과 증빙 조건을 확인해 주세요.";
-    if(["delivery","cargo","motor"].includes(s.service)&&s.vehicle==="none")return "선적할 차량 종류를 선택해 주세요.";
+    if(["car","delivery","cargo","motor"].includes(s.service)&&s.vehicle==="none")return "선적할 차량 종류를 선택해 주세요.";
+    if(s.service!=="delivery"&&s.vehicle!=="none"&&s.vehicleCount>s.adult)return "차량마다 운전할 성인 1명이 필요합니다. 성인 인원이나 차량 대수를 조정해 주세요.";
     return "";
   }
   function sailing(s,leg,index,scenario=""){

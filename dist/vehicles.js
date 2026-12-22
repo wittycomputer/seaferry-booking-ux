@@ -20,6 +20,9 @@
   const official = (code,title) => '<a href="https://www.seaferry.co.kr/bbs/content.php?co_id='+code+'" target="_blank" rel="noopener">'+title+'</a>';
   const vehicle = (kind,n) => ({kind,model:0,number:n,electric:kind==="ev",load:"empty"});
   const name = car => catalog[car.kind][2][car.model];
+  const modelsFor = kind => catalog[kind][2].map((label,i)=>[i,label]);
+  const loads = [["empty","공차 · 짐 없음"],["loaded","영차 · 짐 있음"]];
+  const handoffs = [["terminal","항구에서 인계 · 인수"],["door","자택 방문 탁송"]];
   const capacity = t => count(t.cars);
   function spaces(t,kind){
     const total=capacity(t);
@@ -29,15 +32,23 @@
   }
   function init(s,t){
     if(!s.carsByLeg)s.carsByLeg={};
-    const seed=JSON.stringify([s.vehicle,s.service]);
+    // Apply the journey defaults once. Keep subsequent changes independent on each leg.
+    const quantity=Math.max(1,count(s.vehicleCount));
+    const seed=JSON.stringify([s.vehicle,s.service,quantity,s.vehicleModel,s.vehicleLoad,s.handoff]);
     let plan=s.carsByLeg[t.leg];
     if(!plan || plan.seed!==seed){
       let kind=Object.hasOwn(catalog,s.vehicle)?s.vehicle:"";
       if(!kind && s.service==="delivery")kind="standard";
       if(s.service==="cargo" && !["truck","freight"].includes(kind))kind="truck";
       if(s.service==="motor")kind="bike";
-      plan={seed,cars:kind?[vehicle(kind,1)]:[],serial:1,kind,
-        delivery:s.service==="delivery",handoff:"terminal",checked:false,
+      const cars=kind?Array.from({length:quantity},(_,i)=>{
+        const car=vehicle(kind,i+1);
+        if(catalog[kind][2][s.vehicleModel])car.model=s.vehicleModel;
+        if(cargo(car)&&s.vehicleLoad==="loaded")car.load="loaded";
+        return car;
+      }):[];
+      plan={seed,cars,serial:cars.length,kind,
+        delivery:s.service==="delivery",handoff:s.handoff==="door"?"door":"terminal",checked:false,
         bikes:0,carrier:0,scooter:0,search:-1};
       s.carsByLeg[t.leg]=plan;
     }
@@ -65,7 +76,7 @@
       if(car.electric && car.kind!=="ev")details.push("전기차");
       if(plan.delivery)details.push(plan.handoff==="door"?"자택 탁송":"항구 탁송");
       details.push("가상 "+car.number);
-      return row("car"+(i?i:""),"car",(i?"차량 "+(i+1):"차량 1대")+" · "+details.join(" · "),fee(car,plan));
+      return row("car"+(i?i:""),"car",(plan.cars.length===1?"차량 1대":"차량 "+(i+1))+" · "+details.join(" · "),fee(car,plan));
     });
     for(let n=0;n<plan.bikes;n++){
       const rack=n<plan.carrier;
@@ -92,7 +103,10 @@
   }
   function summary(s,t){
     const p=init(s,t),parts=[];
-    if(p.cars.length)parts.push((p.delivery?"탁송":"차량")+" "+p.cars.length+"대");
+    if(p.cars.length){
+      const label=p.delivery?"탁송 차량":p.cars.every(cargo)?"화물차":p.cars.every(c=>c.kind==="bike")?"바이크":"차량";
+      parts.push(label+" "+p.cars.length+"대");
+    }
     if(p.bikes)parts.push("자전거 "+p.bikes+"대");
     if(p.carrier)parts.push("캐리어 "+p.carrier+"개");
     if(p.scooter)parts.push("전동킥보드 "+p.scooter+"대");
@@ -126,7 +140,7 @@
   function carEditor(plan,leg,car,i){
     const {btn,select}=control(leg,i);
     const types=Object.entries(catalog).map(([code,[label]])=>[code,label]);
-    const models=catalog[car.kind][2].map((label,j)=>[j,label]);
+    const models=modelsFor(car.kind);
     const looking=plan.search===i;
     const id="vehicle-list-"+leg+"-"+i;
     return '<div class="vh-car">'+
@@ -138,7 +152,7 @@
       (car.kind==="bike"?'<p class="mini">배기량을 확인할 수 있는 바이크 등록증을 준비하세요. '+official("p406","바이크 선적 안내")+'</p>':
         '<div class="vh-grid">'+(car.kind==="ev"?'<span class="mini">전기차로 분류됩니다.</span>':
         select("electric","전기차 여부",[[0,"일반 · 하이브리드"],[1,"전기차"]],Number(car.electric)))+
-        (cargo(car)?select("load","적재 상태",[["empty","공차 · 짐 없음"],["loaded","영차 · 짐 있음"]],car.load):"")+'</div>')+
+        (cargo(car)?select("load","적재 상태",loads,car.load):"")+'</div>')+
       (cargo(car)?'<p class="mini">짐을 실었다면 24시간 이내에 발급된 공인 계근표를 준비하세요. 특수차량과 장비는 별도 문의가 필요합니다. '+official("p201","화물차 기준")+'</p>':"")+
       '<div class="vh-row"><span class="mini">차량 '+(i+1)+' 예시 요금</span><strong>'+money(fee(car,plan))+'</strong></div></div>';
   }
@@ -152,7 +166,7 @@
       const remaining=Math.max(0,Math.min(capacity(t)-cars.length,spaces(t,key)-cars.filter(car=>pool(car)===key).length));
       return '<span class="tag'+(remaining?"":" bad")+'">'+label+' '+remaining+'대</span>';
     }).join("");
-    const delivery=plan.delivery?select("handoff","탁송 방법",[["terminal","항구에서 인계 · 인수"],["door","자택 방문 탁송"]],plan.handoff)+
+    const delivery=plan.delivery?select("handoff","탁송 방법",handoffs,plan.handoff)+
       (plan.handoff==="door"?'<p class="mini">예시 운송비 65,000원 추가. 실제 견적은 차종과 지역에 따라 달라집니다. <a href="https://www.seaferry.co.kr/counter.php" target="_blank" rel="noopener">제주고속 탁송 안내</a></p>':
         '<p class="mini">'+esc(t.from)+'항에서 맡기고 '+esc(t.to)+'항에서 인수합니다. 하역사와 일정 조율 후 차량 검수와 접수가 필요합니다. '+official("p403","탁송 절차")+'</p>'):"";
     const carsUI=plan.kind?'<p class="mini">추가 선적 가능 대수 · 차종별 공간은 서로 겹칩니다.</p><div class="vh-slots">'+slots+'</div>'+
@@ -166,7 +180,7 @@
       '<p class="mini">자전거와 전동킥보드는 대당 3,000원, 캐리어는 개당 2,000원 추가됩니다. '+official("p407","자전거 선적 안내")+'</p></details>';
     const amount=lines(s,t).reduce((sum,row)=>sum+row.amount,0);
     return '<section class="vh-wrap" aria-label="'+gap(s,t)+' 선적">'+
-      (plan.kind?'<h3>'+gap(s,t)+(plan.delivery?" 탁송":" 차량 예약")+'</h3>':"")+carsUI+bicycleUI+
+      (plan.kind?'<h3>'+gap(s,t)+" "+({delivery:"차량 탁송",cargo:"화물차 선적",motor:"바이크 선적"}[s.service]||"차량 예약")+'</h3>':"")+carsUI+bicycleUI+
       (amount?'<div class="vh-row vh-total"><span>'+summary(s,t)+'</span><strong>'+money(amount)+'</strong></div>':"")+
       (error?'<p class="notice error" role="alert">'+error+'</p>':"")+'</section>';
   }
@@ -199,5 +213,5 @@
     }
     p.checked=false;
   }
-  globalThis.Vehicles={init,render,handle,summary,lines,validate};
+  globalThis.Vehicles={init,render,handle,summary,lines,validate,modelsFor,loads,handoffs};
 })();

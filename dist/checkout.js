@@ -84,7 +84,7 @@
           ${select("origin","출발 시도",options.origin,c.origin)}</div>
         ${select("memo","특이사항 · "+c.memo.length+"/40자",options.memo,c.memo,v=>v||"없음")}
         ${c.memo?'<p class="mini">'+c.memo+'</p>':""}
-        ${s.pets>0||s.bikes>0?`<p class="mini">${[s.pets>0?"반려동물 "+Number(s.pets)+"마리":"",s.bikes>0?"자전거 "+Number(s.bikes)+"대":""].filter(Boolean).join(" · ")}</p>`:""}
+        ${s.pets>0?`<p class="mini">반려동물 ${Number(s.pets)}마리</p>`:""}
       </section>
       ${passengers}
       <section><h3>결제 수단</h3>
