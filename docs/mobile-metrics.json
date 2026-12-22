@@ -1,0 +1,370 @@
+{
+  "viewportCSSPixels": [
+    390,
+    844
+  ],
+  "updatedCommit": "8d405ab",
+  "chromeLocale": "ko-KR",
+  "fixedLocalTime": "2026-12-22T12:00:00+09:00",
+  "timeZone": "Asia/Seoul",
+  "before": [
+    {
+      "screen": "390x844",
+      "stage": "plan",
+      "scroll": 0,
+      "height": 1724,
+      "action": {
+        "text": "항차 조회",
+        "top": 1261,
+        "bottom": 1304,
+        "within": false,
+        "hit": false
+      },
+      "amount": false,
+      "docks": [],
+      "operations": [],
+      "selected": [],
+      "focus": "BODY"
+    },
+    {
+      "screen": "390x844",
+      "stage": "round-plan",
+      "scroll": 0,
+      "height": 1805,
+      "action": {
+        "text": "항차 조회",
+        "top": 1342,
+        "bottom": 1386,
+        "within": false,
+        "hit": false
+      },
+      "amount": false,
+      "docks": [],
+      "operations": [],
+      "selected": [],
+      "focus": "BODY"
+    },
+    {
+      "screen": "390x844",
+      "stage": "outbound",
+      "scroll": 983,
+      "height": 5832,
+      "action": {
+        "text": "선택",
+        "top": 3724,
+        "bottom": 3768,
+        "within": false,
+        "hit": false
+      },
+      "amount": true,
+      "docks": [
+        {
+          "text": "선택 항차 1/2 · 예상 결제액 35,400원",
+          "top": 794,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [],
+      "selected": [
+        "01:00 – 05:30 · 퀸제누비아",
+        "이코노미"
+      ],
+      "focus": "BODY"
+    },
+    {
+      "screen": "390x844",
+      "stage": "return",
+      "scroll": 5164,
+      "height": 9601,
+      "action": {
+        "text": "요금 확인",
+        "top": 3641,
+        "bottom": 3684,
+        "within": false,
+        "hit": false
+      },
+      "amount": true,
+      "docks": [
+        {
+          "text": "선택 항차 2/2 · 예상 결제액 70,800원",
+          "top": 794,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [],
+      "selected": [
+        "01:00 – 05:30 · 퀸제누비아",
+        "이코노미",
+        "13:40 – 18:10 · 퀸제누비아",
+        "이코노미"
+      ],
+      "focus": "BODY"
+    },
+    {
+      "screen": "390x844",
+      "stage": "checkout",
+      "scroll": 0,
+      "height": 3260,
+      "action": {
+        "text": "테스트 결제",
+        "top": 2463,
+        "bottom": 2507,
+        "within": false,
+        "hit": false
+      },
+      "amount": true,
+      "docks": [
+        {
+          "text": "선택 항차 2/2 · 예상 결제액 70,800원",
+          "top": 794,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [],
+      "selected": [],
+      "focus": "BODY"
+    }
+  ],
+  "after": [
+    {
+      "screen": "390x844",
+      "stage": "plan",
+      "scroll": 0,
+      "height": 1749,
+      "amount": false,
+      "docks": [
+        {
+          "text": "편도 · 승객 1명 목포 → 제주 항차 조회",
+          "top": 773,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [
+        {
+          "kind": "search",
+          "text": "항차 조회",
+          "top": 785,
+          "bottom": 833,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "selected": [],
+      "focus": "BODY"
+    },
+    {
+      "screen": "390x844",
+      "stage": "round-plan",
+      "scroll": 0,
+      "height": 1870,
+      "amount": false,
+      "docks": [
+        {
+          "text": "왕복 · 승객 1명 목포 → 제주 항차 조회",
+          "top": 773,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [
+        {
+          "kind": "search",
+          "text": "항차 조회",
+          "top": 785,
+          "bottom": 833,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "selected": [],
+      "focus": "trip"
+    },
+    {
+      "screen": "390x844",
+      "stage": "outbound",
+      "scroll": 956,
+      "height": 6052,
+      "action": {
+        "text": "선택",
+        "top": 3844,
+        "bottom": 3888,
+        "within": false,
+        "hit": false
+      },
+      "amount": true,
+      "docks": [
+        {
+          "text": "항차 1/2 · 예상 결제액 35,400원 가는 편 오는 편 선택",
+          "top": 773,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [
+        {
+          "kind": "leg-O",
+          "text": "가는 편",
+          "top": 786,
+          "bottom": 832,
+          "within": true,
+          "hit": true
+        },
+        {
+          "kind": "leg-R",
+          "text": "오는 편 선택",
+          "top": 785,
+          "bottom": 833,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "selected": [
+        "01:00 – 05:30 · 퀸제누비아",
+        "이코노미"
+      ],
+      "focus": "cabins-O"
+    },
+    {
+      "screen": "390x844",
+      "stage": "arrival-list",
+      "scroll": 4680,
+      "height": 6052,
+      "action": {
+        "text": "선택",
+        "top": 120,
+        "bottom": 164,
+        "within": true,
+        "hit": true
+      },
+      "amount": true,
+      "docks": [
+        {
+          "text": "항차 1/2 · 예상 결제액 35,400원 가는 편 오는 편 선택",
+          "top": 773,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [
+        {
+          "kind": "leg-O",
+          "text": "가는 편",
+          "top": 786,
+          "bottom": 832,
+          "within": true,
+          "hit": true
+        },
+        {
+          "kind": "leg-R",
+          "text": "오는 편 선택",
+          "top": 785,
+          "bottom": 833,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "selected": [
+        "01:00 – 05:30 · 퀸제누비아",
+        "이코노미"
+      ],
+      "focus": "leg-R"
+    },
+    {
+      "screen": "390x844",
+      "stage": "return",
+      "scroll": 5245,
+      "height": 9906,
+      "amount": true,
+      "docks": [
+        {
+          "text": "항차 2/2 · 예상 결제액 70,800원 가는 편 오는 편 요금 확인",
+          "top": 773,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [
+        {
+          "kind": "leg-O",
+          "text": "가는 편",
+          "top": 786,
+          "bottom": 832,
+          "within": true,
+          "hit": true
+        },
+        {
+          "kind": "leg-R",
+          "text": "오는 편",
+          "top": 786,
+          "bottom": 832,
+          "within": true,
+          "hit": true
+        },
+        {
+          "kind": "review",
+          "text": "요금 확인",
+          "top": 785,
+          "bottom": 833,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "selected": [
+        "01:00 – 05:30 · 퀸제누비아",
+        "이코노미",
+        "13:40 – 18:10 · 퀸제누비아",
+        "이코노미"
+      ],
+      "focus": "cabins-R"
+    },
+    {
+      "screen": "390x844",
+      "stage": "checkout",
+      "scroll": 0,
+      "height": 3348,
+      "action": {
+        "text": "테스트 결제",
+        "top": 2424,
+        "bottom": 2468,
+        "within": false,
+        "hit": false
+      },
+      "amount": true,
+      "docks": [
+        {
+          "text": "예상 결제액 70,800원 결제 수단 보기",
+          "top": 773,
+          "bottom": 844,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "operations": [
+        {
+          "kind": "payment",
+          "text": "결제 수단 보기",
+          "top": 785,
+          "bottom": 833,
+          "within": true,
+          "hit": true
+        }
+      ],
+      "selected": [],
+      "focus": "H2"
+    }
+  ],
+  "beforeVersion": "v3",
+  "afterVersion": "v4"
+}

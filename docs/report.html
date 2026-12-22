@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>씨월드고속훼리 예약·취소 화면 개선 보고서</title>
+<style>
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+:root{--ink:#0a3047;--muted:#3d5d6d;--blue:#006d71;--rule:#cbdce2;--mint:#e5f6f3;--paper:#f2f7fa;}
+body{margin:0;background:#d8e4ee;font:16px/1.58 "Malgun Gothic","Noto Sans KR",sans-serif;color:var(--ink);word-break:keep-all;letter-spacing:-.025em;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{margin:20px auto;width:210mm;height:296.8mm;padding:40px 54px 72px;background:white;position:relative;break-after:page}
+.page:last-child{break-after:auto}
+header,footer,.two,.three,.row{display:flex;align-items:center;justify-content:space-between}
+header{padding-bottom:13px;margin-bottom:25px;border-bottom:1.5px solid #1c5867;color:var(--blue);font-size:14px;font-weight:700}
+.flag{font-family:Arial,sans-serif;font-size:14px;letter-spacing:.11em}
+footer{position:absolute;bottom:32px;left:54px;right:54px;padding-top:11px;border-top:1px solid var(--rule);color:var(--muted);font-size:12px}
+footer span:last-child{font-family:Arial;font-weight:700;letter-spacing:.08em}
+h1,h2,h3,p,figure,ul{margin:0}
+h1{font-size:33px;line-height:1.34;letter-spacing:-.055em}
+h2{font-size:21px;margin:24px 0 10px;letter-spacing:-.04em}
+h3{font-size:17px;margin:0 0 5px;letter-spacing:-.035em}
+p{color:var(--muted)}
+a{color:#00656b;text-underline-offset:3px}
+b,strong{color:var(--ink)}
+.lead{font-size:16px;margin:11px 0 23px;line-height:1.68}
+.chip{display:inline-block;font-size:14px;font-weight:700;text-decoration:none;color:#005e60;background:var(--mint);border-radius:6px;padding:7px 12px}
+.two,.three{gap:19px;align-items:flex-start}.two>*{flex:1;min-width:0}
+.three{gap:13px}
+.three figure{width:calc((100% - 26px)/3)}
+img{max-width:100%;display:block;border-radius:10px}
+figure img,.border{border:1px solid var(--rule)}
+figcaption{color:var(--muted);font-size:13px;text-align:center;margin-top:7px;font-weight:700}
+.note p{font-size:14.8px;line-height:1.65}
+.band{padding:17px 20px;background:var(--mint);border-left:4px solid var(--blue);margin-top:19px}
+.band p{font-size:15px;color:#234e58}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:14.2px;line-height:1.55;table-layout:fixed}
+td,th{padding:12px 11px;vertical-align:top;border-bottom:1px solid var(--rule)}
+th{background:#103d50;color:white;font-size:14px;font-weight:700}
+tr td:first-child{font-weight:700;color:#005e63}
+td{color:#284b5c}
+th:first-child{width:21%}
+.small{font-size:13.3px;margin-top:11px;line-height:1.65}
+.cover{background:linear-gradient(#092d42 0 47%,white 47%)}
+.cover header{color:#8be6d6;border-color:#3d6774}
+.cover h1{font-size:43px;color:white;margin-top:32px}
+.cover .lead{color:#d3e8ef;font-size:17px;margin:14px 0 23px}
+.cover .wide{width:100%;height:auto;object-fit:contain;object-position:top;border:6px solid white;border-radius:13px;box-shadow:0 8px 20px #002d4219}
+.cover .links{font-size:15.5px;border-top:1px solid var(--rule);margin-top:14px;line-height:2.15;padding-top:11px}
+.cover .links b{display:inline-block;width:93px}
+.cover .links a{font-family:Arial,sans-serif;letter-spacing:0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px 27px}
+.case td,.case th{padding:11px}.case th:first-child{width:17%}.case th:nth-child(2){width:40%}
+.case td a{display:block;font-size:12.5px;margin-top:6px}
+.pair{width:520px;margin:auto;gap:30px}
+.pair figure img{width:100%;max-height:496px;object-fit:contain;background:#f6fafb}
+.pair figure figcaption{margin:0 0 8px;text-align:left;color:var(--ink);font-size:15px}
+.stats{margin-top:20px}.stats th:first-child{width:27%}.stats td,.stats th{padding:9px 12px}
+.stats tr td:last-child{background:#eaf7f5}
+.map-case{display:grid;grid-template-columns:245px 1fr;align-items:start;gap:25px}
+.map-case h2{margin-top:18px}
+.map-case p{font-size:15px}
+.divider{border-top:1px solid var(--rule);padding-top:16px;margin-top:19px}
+.bill{display:grid;grid-template-columns:232px 238px 1fr;gap:18px;align-items:start}
+.money{background:var(--paper);padding:15px 13px;border-radius:9px}
+.money p{font-size:13px}.money b{display:block;font-size:18px;margin-bottom:17px;letter-spacing:-.03em}
+.money .net{padding-top:16px;border-top:1px solid #bcd6dc;color:var(--blue)}
+.money .net b{font-size:22px;color:#006769}
+.money b:last-child{margin:0}
+.page:last-child td{padding:10px}.page:last-child h2{margin-top:19px}.refs a{font-size:14px;margin-right:15px;display:inline-block}
+.numbers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--mint);padding:17px 20px;border-radius:8px}
+.numbers p{font-size:14px}.numbers b{display:block;font-size:30px;color:var(--blue)}
+@media print{body{background:white}.page{margin:0}}
+</style></head><body><section class="page cover"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>개인 프로젝트 &nbsp; · &nbsp; 2026. 12. 22.</span></header>
+<h1>씨월드고속훼리<br>예약·취소 화면 개선 보고서</h1>
+<p class="lead">왕복 항차를 고르고 객실 위치를 찾는 과정부터, 한쪽 구간을 취소했을 때<br>남는 여정과 환불액을 확인하는 과정까지 직접 체험할 수 있도록 구현했습니다.</p>
+<img class="wide" src="images/ship.png" alt="퀸제누비아 전체 모형에서 7층 701호의 위치를 확인하는 화면">
+<h2>체험판과 소스 코드</h2>
+<p>로그인 없이 가상 승객으로 이용할 수 있습니다. 실제 예약, 결제, 취소는 발생하지 않습니다.</p>
+<div class="links"><b>GitHub</b><a href="https://github.com/wittycomputer/seaferry-booking-ux">https://github.com/wittycomputer/seaferry-booking-ux</a><br><b>체험판</b><a href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/">https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/</a></div>
+<footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 개선 제안</span><span>01 &nbsp; / &nbsp; 07</span></footer></section><section class="page"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>01 &nbsp; / &nbsp; 기존 이용 흐름</span></header><h1>예약 중에 어떤 판단이 필요할까?</h1><p class="lead">선사 공개 안내에서 확인한 절차를 바탕으로, 승객이 추가로 확인해야 할 정보와 이를 예약 화면에서 보여 줄 방법을 정리했습니다.</p><div class="case"><table><thead><tr><th>이용 상황</th><th>공개 안내에서 확인한 점</th><th>예상되는 불편과 개선안</th></tr></thead><tbody><tr><td>예약 유형<a href="https://www.seaferry.co.kr/bbs/content.php?co_id=p201">예약 안내 ↗</a></td><td>일반, 헌혈, 수험생, 반려동물, 화물차, 자전거, 탁송, 제휴의 여덟 가지 진입 항목이 있습니다.</td><td>차량과 탁송을 혼동할 수 있습니다. 네 가지 유형부터 고른 뒤 차량 동반, 화물차, 내 차만 보내기 등 세부 선택지를 보여 줍니다.</td></tr><tr><td>펫 객실<a href="https://www.seaferry.co.kr/bbs/content.php?co_id=p201&tab=pet">펫 안내 ↗</a></td><td>퀸제누비아의 펫 스탠다드는 16인 공용실이며 침대 두 칸을 한 세트로 판매합니다.</td><td>혼자 가는 승객은 예약 인원을 몇 명으로 넣을지 헷갈릴 수 있습니다. 승객 수와 구매할 침대 세트를 따로 표시합니다.</td></tr><tr><td>객실 위치<a href="https://seaferry.co.kr/bbs/content.php?co_id=p301&device=mobile">선박 소개 ↗</a></td><td>공식 선박 소개에서 객실 사진과 시설 정보를 보고 층별 안내도에서 위치를 확인할 수 있습니다.</td><td>여러 객실을 비교할 때 이름과 층을 기억해야 합니다. 객실 카드에서 해당 층의 단면도와 실제 사진을 열고 선택 상태를 유지합니다.</td></tr><tr><td>예약 조회<a href="https://www.seaferry.co.kr/bbs/content.php?co_id=p902">조회 안내 ↗</a></td><td>발권 시스템과 회원 예약 여부에 따라 조회 경로가 달라집니다.</td><td>다른 경로로 조회한 승객은 예약이 사라졌다고 생각할 수 있습니다. 모의 번호가 있으면 어떤 조건을 다시 확인할지 안내합니다.</td></tr><tr><td>부분 취소<a href="https://www.seaferry.co.kr/bbs/content.php?co_id=p902">취소 안내 ↗</a></td><td>예약 경로에 따라 취소 안내가 달라집니다. 이 시안은 왕복 중 한 구간만 취소하는 상황을 가정합니다.</td><td>취소 후 어느 구간과 차량이 남는지 확인하기 어렵습니다. 확정 전에 취소 대상, 유지 대상, 공제금, 환불액을 함께 보여 줍니다.</td></tr></tbody></table></div>
+<div class="band"><h3>검토 범위</h3><p>실제 예약이나 결제를 진행하지 않고 공개 안내를 검토했습니다. 불편 사항은 화면 구성에서 예상한 문제입니다. 다음 장의 전후 수치는 직접 만든 두 버전의 시안에서 측정했습니다.</p></div>
+<h2>재현 방법</h2>
+<p>체험판의 <b>시나리오</b> 탭에서 ‘반려동물 동반’, ‘조회 경로 불일치’, ‘왕복 일부 취소’ 등을 선택하면 해당 조건이 자동으로 입력됩니다. 총 24개 상황을 준비했습니다.</p>
+<footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 예약·취소 개선 시안</span><span>02 &nbsp; / &nbsp; 07</span></footer></section><section class="page"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>02 &nbsp; / &nbsp; 모바일 화면 비교</span></header><h1>‘항차 조회’를 첫 화면에 배치했습니다</h1><p class="lead">기존 시안에서는 날짜와 인원을 입력해도 조회 버튼을 찾으려면 선박 안내까지 내려가야 했습니다. 개선 후에는 화면 아래에서 구간과 승객 수를 확인하고 바로 조회할 수 있습니다.</p><div class="two pair">
+<figure><figcaption>개선 전 &nbsp; · &nbsp; 시안 3차</figcaption><img class="" src="images/before.png" alt="조회 버튼이 첫 화면에 보이지 않는 3차 시안"></figure>
+<figure><figcaption>개선 후 &nbsp; · &nbsp; 시안 4차</figcaption><img class="" src="images/booking.png" alt="여정 요약과 항차 조회가 고정된 4차 시안"></figure>
+</div>
+<div class="stats"><table><thead><tr><th>비교한 시점</th><th>개선 전 버튼 위치</th><th>개선 후 버튼 위치</th></tr></thead><tbody><tr><td>기본 편도</td><td>항차 조회 &nbsp; 1,261px</td><td>항차 조회 &nbsp; 785px</td></tr><tr><td>왕복으로 전환</td><td>항차 조회 &nbsp; 1,342px</td><td>항차 조회 &nbsp; 785px</td></tr><tr><td>왕복 두 항차 선택</td><td>요금 확인 &nbsp; 3,641px</td><td>요금 확인 &nbsp; 785px</td></tr></tbody></table></div>
+<p class="small">Chrome 모바일 화면 390 × 844 CSS 픽셀, 목포 출발 성인 1명 기준입니다. 각 단계 직후 화면 상단에서 버튼 위쪽까지의 거리를 측정했습니다. 844px 이상이면 화면 아래에 있습니다. 실제 선사 사이트의 측정값이나 소요 시간은 아닙니다.</p><footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 예약·취소 개선 시안</span><span>03 &nbsp; / &nbsp; 07</span></footer></section><section class="page"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>03 &nbsp; / &nbsp; 왕복 예약</span></header><h1>긴 객실 목록을 건너뛰고 오는 편으로</h1><p class="lead">가는 편을 고른 뒤에도 같은 배에 있는 다른 객실을 모두 살펴볼 수 있습니다. 객실을 정했다면 하단의 ‘오는 편 선택’을 눌러 다음 구간으로 이동합니다.</p><div class="three"><figure><img class="" src="images/outbound.png" alt="① 가는 편 선택 · 35,400원"><figcaption>① 가는 편 선택 · 35,400원</figcaption></figure><figure><img class="" src="images/return-list.png" alt="② 오는 편 항차로 바로 이동"><figcaption>② 오는 편 항차로 바로 이동</figcaption></figure><figure><img class="" src="images/review.png" alt="③ 왕복 운임 확인 · 70,800원"><figcaption>③ 왕복 운임 확인 · 70,800원</figcaption></figure></div>
+<h2>한 번의 이동으로 바로 확인하는 정보</h2>
+<div class="grid">
+<div class="note"><h3>방향과 시간</h3><p>화살표로 출발 방향을 바꾸고 객실 목록에서도 새벽 출항 시각을 확인합니다.</p></div>
+<div class="note"><h3>가격과 제한 조건</h3><p>선택 가능한 객실만 보거나 표시 가격순으로 정렬합니다. 1인, 1실, 1세트 요금을 구분합니다.</p></div>
+<div class="note"><h3>구간별 선택</h3><p>하단의 가는 편과 오는 편 버튼으로 해당 구간의 항차를 확인하거나 바꿀 수 있습니다.</p></div>
+<div class="note"><h3>결제 전 확인</h3><p>결제 수단으로 이동해 필수 동의 항목을 확인하고 테스트 결제를 진행합니다.</p></div>
+</div>
+<p class="small">성인 1명의 목포·제주 이코노미 왕복 예시입니다. 운임과 잔여석은 모의 데이터입니다.</p><footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 예약·취소 개선 시안</span><span>04 &nbsp; / &nbsp; 07</span></footer></section><section class="page"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>04 &nbsp; / &nbsp; 객실 탐색</span></header><h1>선택한 객실에서 바로 위치를 확인합니다</h1><p class="lead">예를 들어 펫 스탠다드 객실을 고르면 객실료 아래에 층과 가까운 시설이 표시됩니다. ‘3D 위치’를 누르면 그 층의 단면도가 열립니다.</p><div class="map-case">
+<figure><img class="" src="images/pet-map.png" alt="퀸제누비아 5층의 펫 객실 구역"><figcaption>퀸제누비아 5층의 펫 객실 구역</figcaption></figure>
+<div><img class="border" src="images/pet-card.png" alt="펫 스탠다드 객실의 3D 위치 버튼">
+<h2>주변 시설로 위치 파악</h2><p>주황색 핀이 선택한 객실을 가리킵니다. 가까운 펫 플레이룸, 샤워실 등의 이름을 누르면 그 장소로 이동합니다. ‘701호’나 ‘편의점’을 검색해 다른 층도 살펴볼 수 있습니다.</p>
+<h2>선택을 유지하며 비교</h2><p>선박 전체, 단면도, 객실 내부 모형과 실제 사진을 탭으로 전환합니다. 지도를 닫으면 선택한 객실과 배정 인원이 그대로 남습니다.</p>
+</div></div>
+<div class="band"><h3>도면에서 확인할 수 있는 범위</h3><p><a href="https://www.jejube.com/sub.php?PID=07&action=Read&category=&idx=155&page=1&searchText=&searchType=all">펫 객실 개설 안내</a>와 <a href="https://seaferry.co.kr/theme/seaferry/page/deck-guide.html?embed=1">선사 층별 안내도</a>를 대조해 5층 펫 플레이룸 옆으로 표시했습니다. 호수는 확정하지 않았습니다. 다른 선박도 위치를 검증하지 못한 경우 예시 배치로 표시합니다. 실제 탑승 시에는 승선권과 선내 안내를 확인해야 합니다.</p></div>
+<div class="row divider"><a class="chip" href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#pet">펫 객실 위치 열기 ↗</a><a class="chip" href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#map">701호 단면도 ↗</a><a class="chip" href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#tour">선박 전체 보기 ↗</a></div><footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 예약·취소 개선 시안</span><span>05 &nbsp; / &nbsp; 07</span></footer></section><section class="page"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>05 &nbsp; / &nbsp; 예약 변경과 환불</span></header><h1>오는 편만 취소하면 얼마를 돌려받을까?</h1><p class="lead">성인 두 명과 소아 한 명, 차량 한 대의 왕복 예약으로 확인했습니다. ‘오는 편 전체’를 선택한 뒤 환불액을 확인하면 가는 편의 객실과 차량이 남는지 비교할 수 있습니다.</p><div class="bill"><figure><img class="" src="images/cancel-select.png" alt="① 오는 편 4개 항목 선택"><figcaption>① 오는 편 4개 항목 선택</figcaption></figure><figure><img class="" src="images/refund-slip.png" alt="② 남는 항목과 환불액 확인"><figcaption>② 남는 항목과 환불액 확인</figcaption></figure>
+<div class="money"><p>기존 모의 결제액</p><b>578,800원</b><p>오는 편 운임</p><b>187,500원</b><p>예시 공제 10%</p><b>−18,750원</b>
+<div class="net">예상 환불액<b>168,750원</b></div><p>남는 가는 편 운임</p><b>391,300원</b></div></div>
+<h2>확정 전에 다시 선택할 수 있습니다</h2>
+<div class="two"><div class="note"><h3>실수 방지</h3><p>차량을 남겨 둔 채 운전자 전원을 취소하거나, 객실 요금을 취소하면서 해당 객실의 승객을 남겨 두면 수정할 조건을 안내합니다.</p></div><div class="note"><h3>확정 이후</h3><p>모의 취소를 확정하면 접수번호와 환불 상태가 표시됩니다. ‘테스트 환불 상태 갱신’으로 처리 중에서 완료로 바뀌는 과정을 확인합니다.</p></div></div>
+<div class="band"><p>공제율과 금액은 기능을 설명하기 위한 예시입니다. 실제 환불 조건은 발권처와 출항 시점에 따라 달라질 수 있습니다. &nbsp; <a href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#cancel">모의 취소 체험 열기 ↗</a></p></div><footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 예약·취소 개선 시안</span><span>06 &nbsp; / &nbsp; 07</span></footer></section><section class="page"><header><span class="flag">FERRY &nbsp; / &nbsp; UX</span><span>06 &nbsp; / &nbsp; 검증 결과와 적용 범위</span></header><h1>검증 결과와 남은 과제</h1><p class="lead">Chrome 자동화로 주요 예약 흐름과 버튼 배치를 검증했습니다. 완료 시간과 만족도는 실제 이용자와 따로 확인해야 합니다.</p><div class="numbers"><p><b>49건</b>예약·취소 시나리오 통과</p><p><b>58개</b>화면 상태 점검</p><p><b>55회</b>버튼·입력 조작 확인</p></div>
+<h2>검증 항목</h2>
+<table><thead><tr><th>구분</th><th>확인한 내용</th><th>확인이 필요한 범위</th></tr></thead><tbody><tr><td>예약·취소</td><td>왕복 순서, 차량 만석, 결제 지연, 유아·보호자, 중복 취소, 일부 환불 등을 검증했습니다.</td><td>실시간 재고, 실제 발권·결제·환불과 본인 인증은 연결하지 않았습니다.</td></tr><tr><td>화면 배치</td><td>320×640, 390×844, 768×1024, 1366×768에서 가로 넘침과 주요 버튼 가림을 확인했습니다.</td><td>아이폰 Safari, Android 실기기, 확대 글꼴과 스크린 리더는 추가 검증이 필요합니다.</td></tr><tr><td>3D와 사진</td><td>선박 4척의 객실·좌석 45종과 시설 66종을 구성하고, 104개 항목에 선사 사진을 연결했습니다.</td><td>사진을 찾지 못한 7개 시설은 안내 문구를 표시합니다. 모형은 실측 도면이나 대피 경로로 사용할 수 없습니다.</td></tr></tbody></table>
+<h2>실서비스 적용 전에 필요한 작업</h2>
+<div class="two"><div class="note"><h3>선사와 데이터 검증</h3><p>객실 번호와 층, 편의시설 운영 여부, 운임 단위와 공제 규정을 담당 부서와 대조합니다. 이미지 사용 범위도 확인합니다.</p></div><div class="note"><h3>실제 이용자와 검증</h3><p>같은 조건으로 왕복 예약, 펫 객실 찾기, 오는 편 취소를 요청합니다. 완료 시간과 잘못 고른 구간 수, 환불액 이해 여부를 비교합니다.</p></div></div>
+<div class="divider"><h3>자료 및 재현 경로</h3>
+<p class="refs"><a href="https://www.seaferry.co.kr/bbs/content.php?co_id=p201">선사 예약하기</a> <a href="https://www.seaferry.co.kr/bbs/content.php?co_id=p902">예약 확인·취소</a> <a href="https://seaferry.co.kr/bbs/content.php?co_id=p301&device=mobile">퀸제누비아 소개</a> <a href="https://seaferry.co.kr/theme/seaferry/page/deck-guide.html?embed=1">층별 안내도</a> <a href="https://seaferry.co.kr/vr/vr1/index.html">퀸제누비아Ⅱ VR</a></p>
+
+<p style="margin-top:9px"><b>GitHub &nbsp;</b><a href="https://github.com/wittycomputer/seaferry-booking-ux">https://github.com/wittycomputer/seaferry-booking-ux</a></p></div><footer><span>씨월드고속훼리 &nbsp; / &nbsp; 비공식 예약·취소 개선 시안</span><span>07 &nbsp; / &nbsp; 07</span></footer></section></body></html>
