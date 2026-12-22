@@ -1,0 +1,164 @@
+/* Shared journey layout */
+:root{--navy:#092e43;--ink:#103247;--accent:#006d70;--accent-dark:#00575e;--line:#d5e3e8;--muted:#466476}
+body{background:#f1f6f8;letter-spacing:-.018em}
+body:has(.journey-dock){padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+html{scroll-padding-block:12px 100px}
+.top{background:#082e44}.brand{letter-spacing:-.035em;font-size:1.12rem}
+.bar{min-height:61px}.bar nav a{border-radius:22px;color:#d5e7ee;padding-inline:17px}
+.bar nav a.active{background:#16465c;color:#fff}
+.bar nav a:hover{color:white;text-decoration:underline;text-underline-offset:5px}
+.hero{isolation:isolate;position:relative;overflow:hidden;align-items:center;margin:21px 0;padding:23px 27px;min-height:157px;background:#daf3f3;border-radius:19px}
+.hero:before{content:'';position:absolute;inset:0;z-index:-1;background:url("voyage.svg") right bottom / auto 100% no-repeat}
+.hero h1{font-size:clamp(1.65rem,3vw,2.3rem);margin:7px 0;color:#0e354b}
+.hero #subtitle{font-size:.96rem;color:#35576a}.context{font-size:.85rem}
+.hero-controls{display:flex;align-items:flex-end;gap:7px;flex-direction:column}
+.hero .demo-label{font-size:.79rem;margin:0;background:#fff;color:#174960;border:1px solid #cae0e4;font-weight:750}
+.hero .tour-hero{border:1px solid #286377;background:#0c4359;box-shadow:0 4px 9px #00596327;min-height:43px}
+.hero .tour-hero:hover{background:#00565e}.geo-icon{display:inline-flex}
+.layout{gap:21px}.card{border-radius:18px;box-shadow:0 3px 9px #233c5005}
+.card h2{font-size:1.28rem}.aside{padding:21px;max-height:calc(100dvh - 125px)}
+.aside h2{font-size:1.12rem;border-bottom:1px solid var(--line);padding-bottom:14px}
+.aside .kv{gap:9px}.aside .kv span{flex-shrink:0}
+.steps{gap:8px;margin:0 0 12px;display:flex;counter-reset:nav}
+.steps li,.steps li.active,.steps li.past{display:flex;align-items:center;gap:7px;padding:6px 9px;border:0;color:var(--muted)}
+.steps li:after{content:"";height:1px;background:#bfd4d9;flex:1;margin-left:5px}
+.steps li:last-child{flex:0 0 auto}.steps li:last-child:after{display:none}
+.steps li span{display:grid;place-items:center;background:#e1ebee;color:#4c6575;font-weight:750;border-radius:50%;width:25px;height:25px;font-size:.84rem}
+.steps li.active{color:var(--accent-dark)}
+.steps li.active span{background:var(--accent);color:white}
+.steps li.past span{background:#ccebe5;color:#005e5a}
+.plan-title,.route-fields [data-act=swap],.dock-inner,.dock-legs{display:flex;align-items:center}
+.plan-title{justify-content:space-between}
+.plan-title .choices{margin:0;background:#eef4f5;border-radius:11px;gap:0;padding:3px}
+.plan-title .choice{border:1px solid transparent;background:transparent;padding:6px 21px;min-height:39px}
+.plan-title .choice[aria-pressed=true]{background:white;color:#005b61;border-color:#aacecf;box-shadow:0 2px 3px #154a6014}
+.route-fields{grid-template-columns:1fr 40px 1fr;gap:9px;align-items:end}
+#app .fields.route-fields .field:last-child{grid-column:3}
+.route-fields [data-act=swap]{height:42px;width:40px;border-radius:50%;background:#e6f6f4;color:#006d70;justify-content:center;border:1px solid #b5dbd8;align-self:end;margin-bottom:1px}
+.route-fields [data-act=swap]:hover,.tour-link:hover{background:#d0eeea}
+.field select,.field input,.btn,.choice,.room .tour-link{min-height:44px}
+.field select,.field input{font-weight:600}
+.fields.date-row:has([data-form=back]){grid-template-columns:repeat(3,minmax(0,1fr))}
+#app .date-row .field:last-child{grid-column:auto}
+.fields.category-row{border-top:1px solid #e1eaed;padding-top:15px}
+.purpose-options .choice{padding:7px 5px}
+.choice[aria-pressed=true]:not(.purpose .choice){border-color:#72bbb8;color:#00545a;background:#e4f5f3}
+.official-row{margin-top:8px;text-align:right;font-size:.9rem}
+.journey-dock{position:fixed;inset:auto 0 0;z-index:6;background:white;border-top:1px solid #c8dcdf;box-shadow:0 -6px 22px #143c5410;padding-bottom:env(safe-area-inset-bottom)}
+.dock-inner{gap:12px;min-height:80px;justify-content:flex-end;padding-block:10px}
+.dock-total{display:flex;flex-direction:column;line-height:1.45;margin-right:auto;min-width:0}
+.dock-total span{font-size:.83rem;color:var(--muted);font-weight:650}
+.dock-total strong{font-size:1.35rem;letter-spacing:-.035em}
+.dock-inner .btn{min-height:46px;white-space:nowrap}
+.dock-inner .primary{min-width:210px;font-size:1.04rem;min-height:51px;border-radius:12px}
+.dock-inner .primary:after{content:"";display:inline-block;width:7px;height:7px;border-top:2px solid;border-right:2px solid;transform:rotate(45deg);margin:0 1px 1px 17px}
+.dock-legs{gap:6px}
+.dock-legs .small,.dock-inner>.small{padding:8px 14px}
+.btn.primary:hover{background:#00535b}.btn:not(.primary,.danger):enabled:hover{border-color:#84b6ba;background:#f0f9f8}
+.card :is(h2,.leg,.cabin-panel,.checkout section):focus,#cancel-form:focus{outline:none}
+.btn.primary,.choice,.tour-link{transition:background .15s ease,border-color .15s ease}
+.room.selected{border-color:#148984;box-shadow:0 0 0 1px #148984}.room-actions{gap:5px}
+.leg>h3{padding:10px 12px;background:#e5f4f5;border-radius:10px;color:#005660;margin-bottom:12px}
+#cancel-form .line-select:has(input:checked){border:1px solid #63b5ae;background:#e9f8f6}
+#cancel-form .refund-actions{position:sticky;bottom:0;background:#fff;padding-block:10px;gap:8px;border-top:1px solid #d6e3e5}
+.pick-count{font-size:.88rem;color:#006165;font-weight:750}
+#cancel-review{padding:17px;border:1px solid #badbdc;background:#f5fafb;border-radius:13px}
+#cancel-review .refund-net{color:#005c60;font-size:1.15rem;background:#d7f2ed;padding-inline:12px;border-radius:9px;margin-top:6px}
+#cancel-review .refund-net .kv{border:none;font-size:inherit}
+#cancel-review .kv{align-items:start;gap:12px}
+#cancel-review .kv span{white-space:nowrap}
+#cancel-review .kv strong{word-break:keep-all}
+@media(max-width:1020px){
+ .hero:before{background-size:100%,auto 78%}.layout{grid-template-columns:minmax(0,1fr) 260px;gap:14px}
+ .hero{padding:19px;min-height:142px}.hero #subtitle{font-size:.88rem}.hero-controls{align-self:start}
+ .aside{padding:14px}.card .rooms{grid-template-columns:1fr}
+}
+@media(max-width:800px){
+ .layout{grid-template-columns:minmax(0,1fr)}.aside{max-height:none;padding:16px}
+ .bar{min-height:54px}.bar nav a{padding:8px}.hero{display:flex;padding:16px;margin:12px 0 8px;min-height:122px;align-items:start;border-radius:15px}
+ .hero:before{background:url("voyage.svg") right bottom / auto 82% no-repeat}
+ .hero .hero-controls{margin:0;align-items:flex-end;gap:6px}
+ .hero .demo-label{margin:0;font-size:.72rem;padding:3px 8px}
+ .hero .tour-hero{font-size:.83rem;padding:6px 9px;min-height:38px}
+ .hero #subtitle{display:none}
+ .hero h1{font-size:1.58rem}
+ .context{font-size:.78rem}.steps{gap:1px;margin-bottom:7px}
+ .steps li,.steps li.active,.steps li.past{font-size:.83rem;padding:6px 3px;gap:5px}
+ .steps li span{width:22px;height:22px;font-size:.79rem}
+ .steps li:after{margin:0 5px 0 3px}
+ .plan-title .choice{padding:7px 14px}.plan-title h2{font-size:1.14rem}
+ .layout .fields{margin:11px 0;gap:8px}
+ .category-row{padding-top:11px}.category-row+.choices{margin:9px 0}
+ .purpose-options{gap:6px}.purpose-options .choice{min-height:43px}
+ .field select,.field input{font-size:1rem;padding-left:9px}
+ .choice,.btn{font-size:.91rem}
+ .fields.route-fields{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);gap:7px}
+ .route-fields [data-act=swap]{width:36px;height:40px}
+ .dock-inner{padding-block:9px;gap:7px;min-height:70px}
+ .dock-inner .primary{min-width:128px;min-height:48px;font-size:.97rem;padding:8px 13px}
+ .dock-inner .primary:after{margin-left:10px}
+ .dock-total span{font-size:.77rem}.dock-total strong{font-size:1.14rem}
+ .dock-inner>.small,.dock-legs .small{font-size:.82rem;padding:5px 9px}
+ .dock-legs{gap:4px}
+ .card .rooms{grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}
+}
+@media(max-width:620px){
+ .hero:before{background:url("voyage.svg") right bottom / auto 55% no-repeat}
+ .hero{min-height:139px;padding:12px 14px}.hero .hero-controls{flex-direction:column;gap:4px}
+ .hero h1{font-size:1.42rem}.hero .context{font-size:.74rem}
+ .bar .brand{font-size:1rem;gap:6px}.brand svg{width:26px}.bar nav{gap:2px}
+ .bar nav a{padding:8px 7px}
+ .fields.date-row:has([data-form=back]){grid-template-columns:repeat(2,minmax(0,1fr))}
+ #app .date-row:has([data-form=back]) .field:last-child{grid-column:1/-1}
+ .journey-dock:has(.dock-legs) .primary{min-width:auto;padding-inline:11px}
+ .journey-dock:has(.dock-legs) .primary:after{display:none}
+ #cancel-review .actions{gap:6px}
+}
+@media(max-width:410px){
+ .dock-legs .small{padding-inline:6px;letter-spacing:-.055em}
+ .dock-total span{font-size:.72rem}
+ .journey-dock:has(.dock-legs) .primary{padding-inline:9px}
+ .dock-inner{gap:5px}
+ .dock-total strong{font-size:1.04rem}
+ .dock-inner .primary{min-width:112px}
+}
+@media(max-width:365px){
+ .hero{padding:12px 10px}.hero h1{font-size:1.22rem}.hero .context{font-size:.67rem}
+ .bar nav a{font-size:.775rem;padding-inline:5px}.brand svg{width:23px}
+ .hero .tour-hero{font-size:.765rem}.hero .demo-label{font-size:.67rem}
+ .steps li,.steps li.active,.steps li.past{font-size:.765rem;gap:3px}
+ .field input,.field select{font-size:.88rem}
+ .journey-dock:has(.dock-legs) .dock-inner{padding-inline:7px;gap:3px}
+ .journey-dock:has(.dock-legs) .primary{font-size:.84rem;padding-inline:7px}
+ .dock-total span{font-size:.65rem}
+ .dock-legs .small{font-size:.76rem;padding-inline:5px}.dock-total strong{font-size:.98rem}
+ .pick-count{font-size:.77rem}#cancel-form .refund-actions{gap:4px}
+ #cancel-review{padding:11px}
+}
+@media(min-width:801px){
+ body:has(.journey-dock) .journey-dock{inset:auto auto 14px max(24px,calc((100vw - 1120px)/2 + 24px));width:calc(min(100vw,1120px) - 379px);border:1px solid #c3d9dc;border-radius:17px;box-shadow:0 5px 30px #10324726}
+ .dock-inner{padding-inline:20px;min-height:75px}
+ .aside .kv{padding-block:8px}.aside{max-height:calc(100dvh - 34px)}
+ .dock-inner .primary{min-width:176px}
+}
+@media(min-width:801px) and (max-width:1020px){
+ body:has(.journey-dock) .journey-dock{width:calc(100vw - 322px)}
+ .dock-inner .primary{min-width:134px}.dock-inner{gap:7px;padding-inline:12px}
+ .dock-inner .small{padding-inline:9px}
+ .hero #subtitle{max-width:220px}
+}
+#app .journey-dock button{scroll-margin-block:0}
+@media(max-width:800px) and (min-width:621px){.hero:before{background-size:auto 86%}.hero .hero-controls{flex-direction:column}}
+@media(max-width:620px){.hero:before{background-size:auto 54%}}
+
+#app .room-order{display:flex;align-items:center;gap:7px;margin:0 0 10px}
+.room-order .quick-filter,.to-vehicle{display:inline-flex;align-items:center;gap:6px;color:#315366;background:transparent;font-weight:650;font-size:.86rem;padding:6px 4px;min-height:40px;border:0}
+.room-order .quick-filter:before{content:"";display:grid;place-items:center;width:16px;height:16px;border-radius:5px;border:1px solid #97b2be;color:white;font-size:.77rem}
+.room-order .quick-filter[aria-pressed=true]{color:#005552}
+.room-order .quick-filter[aria-pressed=true]:before{content:"✓";background:#006d70;border-color:#006d70}
+.room-order .mini{margin-left:auto}
+.cabin-panel .choices{margin-bottom:2px}
+#app .to-vehicle{color:#005f65;text-decoration:underline;text-underline-offset:4px}
+.selected-ship{font-weight:650;color:#32586b}
+@media(max-width:390px){.room-order .quick-filter{font-size:.8rem;padding-inline:1px}.room-order .mini{font-size:.78rem}}
+@media(max-width:365px){.route-fields .field select{font-size:.8rem;padding-inline:6px 21px;background-position:calc(100% - 12px) 19px,calc(100% - 7px) 19px}}

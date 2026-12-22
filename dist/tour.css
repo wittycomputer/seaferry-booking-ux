@@ -1,0 +1,75 @@
+
+body.in-tour{overflow:hidden}
+#voyage{width:min(1090px,96vw);max-width:100%;max-height:96dvh;padding:0;border:0;border-radius:24px;background:#f8fbfc;color:#102c3c;box-shadow:0 26px 90px #03172664}
+#voyage::backdrop{background:#051e30b8;backdrop-filter:blur(5px)}
+.voy-body{display:flex;flex-direction:column;padding:22px;max-height:95dvh;gap:14px}
+.voy-top,.voy-brand,.voy-ships,.voy-caption,.voy-foot,#voy-tabs,#voy-list button,.voy-tools{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.voy-brand{justify-content:flex-start;color:#096571;font-size:.85rem;font-weight:750}
+.voy-dot{width:.54rem;height:.54rem;border-radius:50%;background:#05a492}
+.voy-top h2{font-size:1.58rem;line-height:1.2;margin-top:3px}
+#voyage button{background:white;border:1px solid #c8dce3;min-height:41px;border-radius:12px;color:#184657;font-weight:700;font-size:.92rem;padding:7px 12px}
+#voyage .voy-x{font-size:1.55rem;line-height:1;border-radius:50%;width:42px}
+.voy-ships{justify-content:flex-start}
+#voyage button[aria-pressed=true]{color:white;background:#065b65;border-color:#065b65}
+#voyage button:hover:not([aria-pressed=true]){border-color:#007780;background:#e3f6f4}
+.voy-content{display:grid;grid-template-columns:minmax(0,1fr) minmax(242px,29%);gap:20px;min-height:0}
+.voy-left{min-width:0;display:flex;flex-direction:column}
+#voy-window{height:clamp(245px,53dvh,530px);min-height:165px;width:100%;border-radius:18px;background:radial-gradient(ellipse at 55% 86%,#739aa5 0%,#adcfd7 39%,#dceef2 77%,#e1f0f3);position:relative;overflow:hidden;isolation:isolate}
+#voy-canvas{width:100%;height:100%;cursor:grab;touch-action:none;display:block;filter:drop-shadow(0 15px 12px #0b415b38)}
+#voy-canvas:active{cursor:grabbing}
+.voy-label{position:absolute;inset:12px auto auto 12px;border-radius:20px;font-size:.82rem;background:#083649d9;color:white;padding:5px 12px;pointer-events:none}
+.voy-tools{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);gap:3px;white-space:nowrap;background:#062434bf;padding:4px;border-radius:14px;backdrop-filter:blur(8px)}
+#voyage .voy-tools button{min-width:40px;min-height:36px;background:transparent;color:white;padding:3px 9px;border:0;font-size:1.23rem;line-height:1.1}
+#voyage .voy-tools button:hover{color:#164453}
+#voyage .voy-tools button[data-v=home]{font-size:.86rem}
+.voy-caption{margin:12px 0 4px;flex-wrap:wrap}#voy-name{font-size:1.2rem;font-weight:800;letter-spacing:-.035em}
+.voy-price{font-size:.88rem;color:#006b72;font-weight:700}
+#voy-note{font-size:.91rem;color:#375467}
+.voy-foot{margin-top:5px;font-size:.82rem;color:#546674}.voy-foot a{white-space:nowrap}
+.voy-options{display:flex;min-height:0;flex-direction:column;gap:10px;min-width:0}
+#voy-tabs button{flex:1;white-space:nowrap;padding-inline:6px}
+#voy-list{display:flex;flex-direction:column;gap:6px;overflow-y:auto;overscroll-behavior:contain;padding:2px 5px 2px 2px;position:relative;flex:1;scrollbar-width:thin}
+#voy-list button{text-align:left;flex-shrink:0;min-height:46px}#voy-list small{font-size:.8rem;white-space:nowrap;color:#436c77}
+#voy-list button[aria-pressed=true]{color:#035e63;background:#daf3ee;border-color:#71bdb5}
+#voy-error{position:absolute;left:7%;right:7%;top:40%;text-align:center}
+@media(max-width:760px){
+ #voyage{width:100vw;height:100dvh;max-height:100dvh;border-radius:0}
+ .voy-body{max-height:100dvh;height:100%;gap:10px;padding:14px 12px max(env(safe-area-inset-bottom),12px)}
+ .voy-content{display:flex;flex-direction:column;flex:1;gap:10px}.voy-left{flex:none}
+ #voy-window{height:clamp(180px,38dvh,410px)}
+ .voy-options{flex:1}.voy-top h2{font-size:1.24rem}.voy-top{padding-inline:3px}
+ .voy-caption{margin-top:8px;gap:2px 8px}#voy-name{font-size:1.07rem}.voy-foot{font-size:.76rem}
+ .voy-ships{gap:4px}#voyage .voy-ships button{padding:6px 4px;font-size:.86rem;flex:auto;letter-spacing:-.055em}
+ #voy-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;padding:0 2px 16px}
+ #voy-list button{font-size:.86rem;padding:7px;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.02em}
+ #voy-list small{display:none}.voy-tools{bottom:5px}.voy-label{top:6px;left:6px;font-size:.75rem}
+}
+@media(max-height:640px){.voy-body{min-height:630px}.voy-content{min-height:472px}#voyage{overflow:auto}#voy-list{min-height:110px}}
+
+
+#voy-views,.voy-floors,#voy-locations:not([hidden]){display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#voy-views{padding:4px;background:#e3eef1;border-radius:14px;margin-bottom:8px}
+#voyage #voy-views button{flex:1;min-height:36px;padding:6px 4px;border:none;background:transparent;white-space:nowrap}
+#voyage #voy-views button[aria-pressed=true]{background:white;color:#005560;box-shadow:0 1px 6px #12384a17}
+#voyage #voy-pin{position:absolute;transform:translate(-50%,-100%);z-index:1;font-size:.82rem;box-shadow:0 4px 11px #29475d36;background:#a03318;color:white;border:0;padding:6px 11px;min-height:29px;white-space:nowrap}
+#voy-pin:after{content:"";display:block;border:6px solid transparent;border-top-color:#a03318;position:absolute;top:100%;left:calc(50% - 6px)}
+#voy-locations{margin-top:5px;justify-content:space-between;font-size:.87rem;color:#164658}
+#voy-locations select{border-radius:9px;padding:5px 6px;max-width:48vw;background:white;color:inherit;border:1px solid #a7c1c7}
+#voyage .voy-floors button{padding:4px 9px;min-height:34px;font-size:.84rem}
+#voy-window[data-view=outside],#voy-window[data-view=map]{background:radial-gradient(ellipse at 65% 25%,#a3eeed 1%,#5bbdcf 56%,#3183a6 100%)}
+#voy-window[data-view=outside]:before,#voy-window[data-view=map]:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-12deg,#ffffff12 0px,#ffffff0f 1px,transparent 2px, transparent 11px);pointer-events:none}
+#voy-window[data-view=outside] canvas,#voy-window[data-view=map] canvas{filter:drop-shadow(0 15px 8px #072e5080)}
+@media(max-width:760px){
+ #voy-window{height:clamp(175px,34dvh,355px)}#voy-name{font-size:1rem}#voy-note{font-size:.87rem}
+ #voyage #voy-views button{font-size:.87rem;min-height:34px}#voy-views{margin-bottom:6px}
+ #voy-locations select{max-width:35vw;font-size:.82rem}
+ #voy-list{min-height:95px}.voy-body{gap:8px}
+ #voyage #voy-pin{font-size:.77rem;min-height:25px}
+}
+@media(max-height:765px) and (max-width:760px){.voy-body{height:auto;max-height:none;min-height:100dvh}.voy-content{min-height:0}.voy-options{overflow:visible;flex:none}#voy-list{flex:none;max-height:211px}}
+
+@media(max-width:365px){#voyage .voy-ships button{font-size:.81rem;letter-spacing:-.065em;padding:5px 3px}#voyage #voy-views button{font-size:.81rem}.voy-foot{font-size:.72rem}}
+#voyage #voy-pin:hover{background:#89321c;color:white}
+#voy-window[data-view=map] canvas{cursor:pointer}
+#voy-list{scrollbar-gutter:stable}
+@media(max-height:610px) and (min-width:761px){.voy-body{height:auto;min-height:580px;max-height:none}#voy-list{height:335px;flex:none}}

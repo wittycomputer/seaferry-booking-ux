@@ -1,0 +1,16 @@
+.checkout{container-type:inline-size;min-width:0}
+.checkout section{border-top:1px solid var(--line);padding-top:18px;margin-top:20px}
+.checkout h3{margin-bottom:9px}
+.checkout .co-grid{display:grid;gap:11px;grid-template-columns:minmax(0,1fr);margin:12px 0}
+.checkout .field select{font-size:1rem;min-width:0;max-width:100%;text-overflow:ellipsis}
+.checkout .co-toggle{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.checkout .choice{min-height:46px;padding:9px 5px;border-color:#abc2c9}
+.checkout .choice[aria-pressed=true]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.checkout .co-person{min-width:0}
+.checkout .co-person .mini,.checkout .field+.mini{margin-top:4px}
+.checkout .co-check{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:10px 0;font-size:.94rem;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}
+.checkout .co-check:first-of-type{background:#edf7f8;color:var(--accent-dark);padding:11px;border-radius:9px;font-weight:750}
+.checkout .co-check input{width:21px;height:21px;flex-shrink:0;margin:1px 0 0;accent-color:var(--accent)}
+.checkout .co-links{display:flex;gap:0 17px;flex-wrap:wrap;font-size:.9rem}
+.checkout .co-links a{display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+@container (min-width:29rem){.checkout .co-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

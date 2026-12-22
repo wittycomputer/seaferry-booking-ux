@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="여객선 예약, 조회, 취소 흐름을 확인하는 모의 체험판">
+<title>페리 예약 · 취소 체험판</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="checkout.css">
+<link rel="stylesheet" href="after.css">
+<link rel="stylesheet" href="vehicles.css">
+<link rel="stylesheet" href="tour.css">
+<link rel="stylesheet" href="finder.css">
+<link rel="stylesheet" href="journey.css">
+</head>
+<body>
+<header class="top"><div class="wrap bar">
+  <a class="brand" href="#book"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="#78e2d5" stroke-width="2.1" stroke-linejoin="round" aria-hidden="true"><path d="M4 15l12-4 12 4-4 9M4 15l4 9M8 13V7h16v6M16 11v12M13 6V3h6v3M1 25q4 4 8 1t7 0 7 0 8-1"/></svg><span>페리 예약</span></a>
+  <nav aria-label="주 메뉴" id="nav"></nav>
+</div></header>
+<main class="wrap">
+<div class="hero"><div><p class="context">씨월드고속훼리 · 비공식 시안</p><h1 id="page-title">제주 뱃길 예약</h1><p id="subtitle">인원과 차량을 선택하면 구간별 잔여석과 예상 요금을 볼 수 있습니다.</p></div><div class="hero-controls"><span class="demo-label">모의 예약 · 예시 요금</span><button type="button" class="tour-hero" data-view="outside" data-tour="q1" data-room="suite"><span class="geo-icon"><svg width="16" height="17" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" fill="none"><path d="M3 7l9-5 9 5v10l-9 5-9-5ZM3 7l9 5 9-5m-9 5v10"/></svg></span> 선박 3D 투어</button></div></div>
+<div id="app"></div>
+</main>
+<div id="announce" class="sr" aria-live="polite"></div>
+<script src="fleet.js"></script>
+<script src="model.js"></script>
+<script src="vehicles.js"></script>
+<script src="checkout.js"></script>
+<script src="after.js"></script>
+<script src="amenities.js"></script>
+<script src="deck-q1.js"></script>
+<script src="deck.js"></script>
+<script src="app.js"></script>
+<script src="finder.js"></script>
+<script src="materials.js"></script>
+<script src="photos-q1.js"></script>
+<script src="photos-east.js"></script>
+<script src="photos-qm.js"></script>
+<script src="tour.js"></script>
+</body></html>
