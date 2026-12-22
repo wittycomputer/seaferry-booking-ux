@@ -3,7 +3,6 @@
     390,
     844
   ],
-  "updatedCommit": "8d405ab",
   "chromeLocale": "ko-KR",
   "fixedLocalTime": "2026-12-22T12:00:00+09:00",
   "timeZone": "Asia/Seoul",
@@ -136,7 +135,7 @@
       "screen": "390x844",
       "stage": "plan",
       "scroll": 0,
-      "height": 1749,
+      "height": 1966,
       "amount": false,
       "docks": [
         {
@@ -164,7 +163,7 @@
       "screen": "390x844",
       "stage": "round-plan",
       "scroll": 0,
-      "height": 1870,
+      "height": 2087,
       "amount": false,
       "docks": [
         {
@@ -366,5 +365,5 @@
     }
   ],
   "beforeVersion": "v3",
-  "afterVersion": "v4"
+  "afterVersion": "4차 시안 · 선박 미리보기 포함"
 }

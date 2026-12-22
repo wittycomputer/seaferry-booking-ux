@@ -83,6 +83,13 @@ function extras(s){
  '<div class="fields">'+select("pets","반려동물",counts(6,"마리",s.purpose==="pet"?1:0),s.pets)+select("bikes","자전거",counts(10,"대",s.service==="bicycle"?1:0),s.bikes)+'</div>'+
  (s.pets?'<div class="fields">'+select("petType","동반 동물",[["dog","반려견"],["cat","반려묘"],["other","기타 · 선사 문의"]],s.petType)+select("kg","가장 무거운 동물",counts(60,"kg",1),s.kg)+'</div><div class="notice">케이지를 준비하고 펫 전용 객실을 선택해 주세요. '+official("p201&tab=pet","펫 여권·전용 케이지 안내")+'</div>':"");
 }
+function vesselPreview(ship){
+ const ref=ship==="sm"?"eco":"suite";
+ return '<article class="vessel-tile"><button class="vessel-image" type="button" data-tour="'+ship+'" data-room="'+ref+'" data-view="outside" aria-label="'+Fleet[ship].name+' 선박 전체 3D 보기">'+
+  '<img loading="lazy" src="previews/'+ship+'.jpg" width="723" height="462" alt=""><span>'+Fleet[ship].name+'<b aria-hidden="true">↗</b></span></button>'+
+  '<div><button type="button" data-tour="'+ship+'" data-room="'+ref+'" data-view="map" aria-label="'+Fleet[ship].name+' 3D 지도">3D 지도</button>'+
+  '<button type="button" data-tour="'+ship+'" data-room="'+ref+'" data-view="inside" aria-label="'+Fleet[ship].name+' 실내 3D">실내 3D</button></div></article>';
+}
 function plan(s){
  const ports=M.ROUTES[s.route];
  const shipIds=M.schedule[s.route].map(x=>x[0]);
@@ -98,7 +105,7 @@ function plan(s){
  servicePanel(s)+
 
  extras(s)+
- '<section class="preview-list"><div class="row"><h3>객실·편의시설 둘러보기</h3><span class="chip">3D</span></div><p class="mini">'+(s.route==="mokpo"?"일반실부터 스위트룸까지":"이코노미부터 패밀리석까지")+' 선박별로 살펴보세요. 객실은 항차를 고른 뒤 선택합니다.</p><div class="tour-list">'+shipIds.map(v=>tourButton(v,"",Fleet[v].name)).join("")+'</div></section>'+
+ '<section class="preview-list"><div class="row"><h3>객실·편의시설 둘러보기</h3><span class="chip">3D</span></div><p class="mini">배를 누르면 선박 전체가 열립니다. 객실은 항차를 고른 뒤 선택하세요.</p><div class="vessel-grid">'+shipIds.map(vesselPreview).join("")+'</div></section>'+
  badNotice(S.notice)+'<div class="official-row">'+official("p701","월간 운항표 ↗")+'</div>';
 }
 function bookAside(){

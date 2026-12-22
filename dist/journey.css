@@ -162,3 +162,28 @@ html{scroll-padding-block:12px 100px}
 .selected-ship{font-weight:650;color:#32586b}
 @media(max-width:390px){.room-order .quick-filter{font-size:.8rem;padding-inline:1px}.room-order .mini{font-size:.78rem}}
 @media(max-width:365px){.route-fields .field select{font-size:.8rem;padding-inline:6px 21px;background-position:calc(100% - 12px) 19px,calc(100% - 7px) 19px}}
+
+.preview-list{container-type:inline-size;background:#f0f7f9;padding:14px}
+.vessel-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px;margin-top:14px}
+.vessel-tile{border-radius:12px;background:white;box-shadow:0 0 0 1px #d2e4e9;overflow:hidden}
+.vessel-tile:only-child{grid-column:1/-1;max-width:330px}
+.vessel-tile button{background:white;border:0;font-size:.85rem;font-weight:700;min-height:42px;color:#0c4759}
+.vessel-tile button:focus-visible{outline-offset:-4px}
+.vessel-tile button:hover{background:#def5f3}
+.vessel-tile .vessel-image{display:block;width:100%;padding:0}
+.vessel-image img{width:100%;display:block;height:auto;aspect-ratio:1.565;object-fit:cover}
+.vessel-image span{display:flex;align-items:center;justify-content:space-between;font-size:.96rem;padding:9px 11px;text-align:left}
+.vessel-image b{color:var(--accent)}
+.vessel-tile>div{display:flex;border-top:1px solid #e2edef}
+.vessel-tile>div button{flex:1;padding:4px 1px;white-space:nowrap}
+.vessel-tile>div button+button{border-left:1px solid #e2edef}
+@container (max-width:520px){
+ .vessel-grid{grid-template-columns:minmax(0,1fr)}
+ .vessel-tile{position:relative;min-height:95px}
+ .vessel-tile .vessel-image img{position:absolute;left:0;top:0;width:44%;height:100%;object-fit:cover;object-position:center}
+ .vessel-image span,.vessel-tile>div{margin-left:44%}
+ .vessel-image span{font-size:.86rem;min-height:49px;padding-inline:9px}
+ .vessel-tile>div button{font-size:.78rem;min-height:45px}
+}
+@container (max-width:280px){.vessel-image span{font-size:.78rem;padding:6px}.vessel-tile>div button{font-size:.71rem}.vessel-tile .vessel-image img{object-fit:contain;background:#e3f3f6}}
+

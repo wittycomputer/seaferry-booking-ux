@@ -137,8 +137,9 @@ modal.addEventListener("click",e=>{
  if(["ship","mode","item"].includes(v))modal.querySelector('[data-v="'+v+'"][aria-pressed=true]')?.focus({preventScroll:true});
 });
 document.addEventListener("click",e=>{const hit=e.target.closest("[data-tour]");if(hit)open(hit.dataset.tour,hit.dataset.room,hit.dataset.view);});
-modal.addEventListener("close",()=>{if(["#tour","#map","#pet"].includes(location.hash))history.replaceState(null,"","#book");document.body.classList.remove("in-tour");pts.clear();$("voy-photos").replaceChildren();cancelAnimationFrame(frame);});
-function openFromLink(){if(location.hash==="#pet")return open("q1","petBed","map");if(location.hash==="#tour"||location.hash==="#map")open("q1","suite",location.hash==="#map"?"map":"outside");}
+const tourLinks={"#tour":["suite","outside"],"#map":["suite","map"],"#pet":["petBed","map"],"#suite":["suite","inside"],"#pet-room":["petBed","inside"]};
+modal.addEventListener("close",()=>{if(tourLinks[location.hash])history.replaceState(null,"","#book");document.body.classList.remove("in-tour");pts.clear();$("voy-photos").replaceChildren();cancelAnimationFrame(frame);});
+function openFromLink(){const dest=tourLinks[location.hash];if(dest)open("q1",...dest);}
 window.addEventListener("hashchange",openFromLink);queueMicrotask(openFromLink);
 function reset(){scale=1;az=view==="inside"?.51:view==="map"?-.22:-.49;el=view==="inside"?.57:view==="map"?.92:.315;begin=0;}
 function setup(){

@@ -6,7 +6,28 @@
 
 > 비공식 모의 체험판입니다. 로그인과 실명 입력 없이 가상 승객을 사용합니다. 항차, 잔여석, 운임, 결제와 환불은 예시이며 선사의 실시간 예약 시스템에 연결되지 않습니다.
 
-![퀸제누비아 선체를 회전해 7층 701호 위치를 확인하는 3D 투어](docs/images/ship.png)
+## 3D 선박 투어
+
+[![바다 위 퀸제누비아 외관을 구현한 3D 모형](docs/images/model-q1.jpg)](https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#tour)
+
+**[선체 회전하기](https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#tour)** · **[7층 객실 찾기](https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#map)** · **[5층 펫 객실 위치](https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#pet)**
+
+<table>
+<tr>
+<td width="50%"><a href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#suite"><img src="docs/images/model-suite.jpg" alt="스위트룸의 침대와 창가 테이블"></a><br><b>스위트룸</b> · 침대와 창가 좌석</td>
+<td width="50%"><a href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#pet-room"><img src="docs/images/model-pet.jpg" alt="펫 스탠다드 다인침대실의 통로와 이층 침대"></a><br><b>펫 스탠다드</b> · 이층 침대와 통로</td>
+</tr>
+<tr>
+<td width="50%"><img src="docs/images/model-cafe.jpg" alt="선내 카페의 주문대와 좌석 모형"><br><b>선내 카페</b> · 주문대와 테이블</td>
+<td width="50%"><a href="https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#map"><img src="docs/images/model-701.jpg" alt="선체 윗부분을 열어 701호와 주변 시설을 표시한 단면도"></a><br><b>7층 단면</b> · 701호와 주변 객실</td>
+</tr>
+</table>
+
+위 이미지는 Three.js로 구현한 모형을 직접 렌더링한 장면입니다. 선체, 객실과 7층 단면 이미지를 누르면 해당 3D 화면이 열립니다. 실내 가구와 세부 치수는 체험을 위한 예시입니다.
+
+**구현 방법**
+
+선박과 객실은 각각 회전 가능한 3D 장면으로 만들었습니다. 객실을 고르면 해당 층의 좌표를 불러와 단면을 그리고, 주변 시설의 3D 좌표를 화면 위치로 변환합니다. 사용자가 모형을 돌리거나 확대하면 시설 이름과 연결선도 함께 움직입니다. 화면이 좁을 때는 가까운 시설부터 표시하고 나머지는 아래 목록으로 탐색할 수 있습니다.
 
 ### 바로 해 볼 수 있는 작업
 
@@ -36,6 +57,8 @@
 <summary>PC의 여정 조건과 오른쪽 요약 보기</summary>
 
 ![PC 예약 첫 화면](docs/images/desktop.png)
+
+![노선별 선박의 3D 미리보기와 지도, 실내 바로가기](docs/images/vessels.png)
 
 </details>
 
@@ -90,6 +113,8 @@
 
 ### 무엇을 검색할 수 있나요?
 
+![퀸제누비아 5층 편의점과 가까운 시설을 표시한 단면](docs/images/model-deck.jpg)
+
 - **701호**를 검색하면 퀸제누비아 7층 단면에서 가까운 객실과 VIP 라운지를 볼 수 있습니다.
 - **편의점**처럼 일반 명칭으로도 찾습니다. 주변 표지나 목록을 누르면 그 장소가 새 기준점이 됩니다.
 - 드래그, 두 손가락 확대, 마우스 휠과 방향키를 지원합니다. 지도를 닫으면 선택한 객실과 인원이 유지됩니다.
@@ -99,6 +124,7 @@
 <details>
 <summary>편의점 주변과 스위트룸 내부 예시</summary>
 
+![선박 전체에서 7층 701호 위치를 확인하는 3D 투어](docs/images/ship.png)
 ![5층 편의점 주변](docs/images/store.png)
 ![스위트룸 3D 모형](docs/images/suite.png)
 
@@ -180,4 +206,4 @@ node tests/responsive.cjs
 
 README와 보고서 이미지는 이 프로젝트를 실행해 캡처한 화면입니다. 선사 명칭과 원본 사진의 권리는 각 권리자에게 있습니다. 3D 렌더링에는 [Three.js와 동봉된 MIT 라이선스](dist/three-license.txt)를 사용했습니다.
 
-**[7쪽 보고서 열기](docs/report.pdf)** · [편집용 HTML](docs/report.html) · [화면 측정 기록](docs/mobile-metrics.json)
+**[8쪽 보고서 열기](docs/report.pdf)** · [편집용 HTML](docs/report.html) · [화면 측정 기록](docs/mobile-metrics.json)
