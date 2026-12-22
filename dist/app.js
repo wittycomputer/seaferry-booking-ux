@@ -119,8 +119,7 @@ function bookAside(){
 }
 function cabinPanel(s,t){
  const a=M.rooms(s,t),list=Fleet[t.vessel].rooms;
- const allocated=a.reduce((n,x)=>n+x.n,0);
- const rem=M.heads(s)-allocated,filter=S.filters[t.leg]||"all";
+ const rem=RoomPicker.remaining(s,t),filter=S.filters[t.leg]||"all";
  const available=!!S.filters["available"+t.leg],low=!!S.filters["price"+t.leg];
  const cards=list.filter(r=>(filter==="all"||r.pet===(filter==="pet"))&&(!available||!M.restriction(s,t,r)));
  if(low)cards.sort((x,y)=>M.price(s,t,x)-M.price(s,t,y));
@@ -128,20 +127,16 @@ function cabinPanel(s,t){
  return '<div class="cabin-panel" id="cabins-'+t.leg+'"><div class="row"><h3>'+legName(t.leg)+' 객실·좌석</h3>'+tourButton(t.vessel,"","선내 3D")+'</div>'+
  '<p class="mini selected-ship">'+esc(t.ship)+' · '+t.time+' 출항'+(t.time==="01:00"?' · 새벽 출항 유의':'')+'</p>'+
  (s.vehicle!=="none"||s.bikes?'<button type="button" class="to-vehicle" data-go="vehicle-'+t.leg+'">차량·자전거 선적 바로가기 ↓</button>':"")+
- (M.heads(s)>1?'<p class="mini">객실을 나눠 쓰려면 배정 인원을 줄인 뒤 다른 객실을 추가하세요.</p>':"")+
- '<div class="allocation">'+a.map(x=>{
-  const r=M.room(t,x.id),key=t.leg+":"+r.id;
-  return '<div class="allocation-row"><div class="row"><strong>'+r.name+'</strong>'+button("삭제","drop-room",key,"small")+'</div>'+locationButton(t.vessel,r)+'<div class="fields">'+
-  select("assign:"+key,"배정 인원",counts(Math.max(x.n,Math.min(M.heads(s),x.n+rem)),"명",1),x.n)+
-  (r.unit==="인"?'<div class="field">운임 단위<span class="unit">1인당 '+won(M.price(s,t,r))+'</span></div>':select("qty:"+key,r.cap+"인 기준",counts(Math.max(x.qty,Math.min(x.n,M.stock(t,r))),r.unit,1),x.qty))+'</div></div>';
- }).join("")+'<div class="row"><b>배정 '+allocated+' / '+M.heads(s)+'명</b><span class="'+(rem?"due":"state")+'">'+(rem?"남은 "+rem+"명":"배정 완료")+'</span></div></div>'+
- choices("filter-"+t.leg,"객실 필터",{all:"전체보기",pet:"펫 동반",plain:"펫 미동반"},filter)+
+ RoomPicker.proposals(s,t,a)+RoomPicker.panel(s,t,a)+
+  choices("filter-"+t.leg,"객실 필터",{all:"전체보기",pet:"펫 동반",plain:"펫 미동반"},filter)+
  '<div class="room-order">'+toggle("available","선택 가능만",available)+toggle("price","낮은 표시가순",low)+'<span class="mini" aria-live="polite">'+cards.length+'종</span></div>'+
  (cards.length?"":'<div class="notice">조건에 맞는 객실이 없습니다. 전체보기로 바꾸거나 필터를 해제하세요.</div>')+
  '<div class="rooms">'+cards.map(r=>{
    const key=t.leg+":"+r.id,restr=M.restriction(s,t,r),selected=a.some(x=>x.id===r.id),stock=M.stock(t,r);
    const invalid=!!restr||selected;
-   return '<article class="room '+(selected?"selected":"")+'"><div class="row"><span class="mini">'+(r.unit==="인"?"1인 요금":r.cap+"인 · 1"+r.unit)+'</span><span class="tag '+(stock?"":"bad")+'">'+(r.exclusive?"전용":stock?"잔여 "+stock+(r.unit==="인"?"석":r.unit):"매진")+'</span></div><h3>'+r.name+'</h3><p class="mini">'+r.note+'</p><strong>'+won(M.price(s,t,r))+'</strong>'+locationButton(t.vessel,r)+'<div class="room-actions">'+tourButton(t.vessel,r.id,"내부 3D")+'<button type="button" class="tour-link" data-tour="'+t.vessel+'" data-room="'+r.id+'" data-view="photo" aria-label="'+esc(r.name)+' 실제 사진">실제 사진</button><button class="btn small '+(selected?"primary":"")+'" data-act="room" data-value="'+key+'" '+(invalid?"disabled":"")+'>'+(selected?"선택됨":restr||(rem&&a.length?"추가":"선택"))+'</button></div></article>';
+   const addOne=!invalid&&rem>r.cap?button("+ 1"+(r.unit==="인"?"명":r.unit),"add-unit",key,"small add-unit"):"";
+   const term=rem>0?"추가":a.length>1?"전체 교체":"선택";
+   return '<article class="room '+(selected?"selected":"")+'"><div class="row"><span class="mini">'+(r.unit==="인"?"1인 요금":r.cap+"인 · 1"+r.unit)+'</span><span class="tag '+(stock?"":"bad")+'">'+(r.exclusive?"전용":stock?"잔여 "+stock+(r.unit==="인"?"석":r.unit):"매진")+'</span></div><h3>'+r.name+'</h3><p class="mini">'+r.note+'</p><strong>'+won(M.price(s,t,r))+'</strong>'+locationButton(t.vessel,r)+'<div class="room-actions">'+tourButton(t.vessel,r.id,"내부 3D")+'<button type="button" class="tour-link" data-tour="'+t.vessel+'" data-room="'+r.id+'" data-view="photo" aria-label="'+esc(r.name)+' 실제 사진">실제 사진</button><button class="btn small '+(selected?"primary":"")+'" data-act="room" data-value="'+key+'" '+(invalid?"disabled":"")+'>'+(selected?"선택됨":restr||term)+'</button></div>'+addOne+'</article>';
  }).join("")+'</div></div>';
 }
 function legPanel(s,leg){
@@ -183,7 +178,7 @@ function journeyDock(s,trips){
      control=jump("payment","결제 수단 보기","primary");
    }
  }
- return '<div class="journey-dock"><div class="wrap dock-inner"><div class="dock-total" aria-live="polite"><span>'+meta+'</span><strong>'+headline+'</strong></div>'+previous+control+'</div></div>';
+ return '<div class="journey-dock">'+RoomPicker.dock(s,trips)+'<div class="wrap dock-inner"><div class="dock-total" aria-live="polite"><span>'+meta+'</span><strong>'+headline+'</strong></div>'+previous+control+'</div></div>';
 }
 function bookPage(){
  const s=S.form;
@@ -286,13 +281,52 @@ function render(){
  renderHeader();
  root.innerHTML=S.tab==="book"?bookPage():S.tab==="manage"?managePage():casesPage();
  for(const id of open)if(document.getElementById(id))document.getElementById(id).open=true;
- root.querySelectorAll('[data-act="room"],[data-act="sailing"]').forEach(b=>{
+ root.querySelectorAll('[data-act="room"],[data-act="sailing"],[data-act="add-unit"]').forEach(b=>{
    const label=b.closest(".room,.sailing").querySelector("h3").textContent;
    b.setAttribute("aria-label",legName(b.dataset.value.split(":")[0])+" "+label+" "+b.textContent);
  });
  document.querySelector("#announce").textContent=S.notice||"";
 }
-function switchTab(tab){S.tab=tab;S.notice="";if(location.hash.slice(1)!==tab)history.replaceState(null,"","#"+tab);window.scrollTo(0,0);}
+// Only the current step goes into history. Form, passengers and allocations
+// stay in the same draft, so going Back never restores outdated values.
+let flowId=Date.now();
+let stepPending=false;
+function recordStep(step,push=false){
+ const state={...history.state,ferryStep:{flowId,step}};
+ history[push?"pushState":"replaceState"](state,"");
+}
+function enterSteps(from,to){
+ recordStep(from);
+ for(let step=from+1;step<=to;step++)recordStep(step,true);
+}
+function hasStep(){
+ const entry=history.state?.ferryStep;
+ return entry?.flowId===flowId&&entry.step===S.step&&S.step>0&&!history.state?.ferryTour;
+}
+function goToPreviousStep(){
+ if(stepPending)return;
+ stepPending=true;
+ history.back();
+}
+window.addEventListener("popstate",e=>{
+ stepPending=false;
+ const entry=e.state?.ferryStep;
+ if(e.state?.ferryTour||!entry||entry.flowId!==flowId)return;
+ if(S.tab==="book"&&S.step===entry.step)return;
+ S.tab="book";
+ S.notice="";
+ if(entry.step<=S.step)S.step=entry.step;
+ else{
+   // A Forward gesture must go through the same checks as the on-screen buttons.
+   if(S.step===0&&entry.step>0)actions.search();
+   if(S.step===1&&entry.step===2&&!S.notice)actions.review();
+   if(S.step!==entry.step)goToPreviousStep();
+ }
+ render();
+ const heading=root.querySelector("h2");
+ if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}
+});
+function switchTab(tab){S.tab=tab;S.notice="";if(location.hash.slice(1)!==tab)history.replaceState(history.state?.ferryStep?.flowId===flowId?history.state:null,"","#"+tab);window.scrollTo(0,0);}
 function openRecord(id){if(!records[id])return;switchTab("manage");S.id=id;S.selected=[];S.preview=false;}
 function selectLeg(leg,i){
  if(S.chosen[leg]===i)return;
@@ -301,7 +335,7 @@ function selectLeg(leg,i){
  S.filters[leg]=S.form.pets?"pet":"all";
  M.initLeg(S.form,M.sailing(S.form,leg,i,S.preset));
 }
-function reset(){S.form=M.initial();S.chosen={};S.filters={};S.preset="";S.step=0;S.extra=0;S.resolved=false;S.payPending=false;S.notice="";}
+function reset(){flowId++;S.form=M.initial();S.chosen={};S.filters={};S.preset="";S.step=0;S.extra=0;S.resolved=false;S.payPending=false;S.notice="";}
 function preload(id){
  const cancelCases=["lookup","full","partial","driver","issued","no-online-partial","agency","operator","near","done"];
  if(cancelCases.includes(id)){
@@ -338,14 +372,13 @@ function updateForm(el){
  const s=S.form,[form,leg,id]=el.dataset.form.split(":");
  const v=el.value;
  if(form==="assign"||form==="qty"){
-   const t=chosen().find(x=>x.leg===leg),item=s.rooms[leg].find(x=>x.id===id);
-   if(form==="qty")item.qty=Number(v);
-   else {item.n=Number(v);item.qty=Math.ceil(item.n/M.room(t,id).cap);}
+   RoomPicker.adjust(s,chosen().find(x=>x.leg===leg),id,form,Number(v));
  }else{
    if(form==="fare")s.fare[leg]=v;
    else s[form]=el.type==="checkbox"?el.checked:["adult","child","infant","pets","kg","bikes"].includes(form)?Number(v):v;
    if(form==="vehicle"&&s.purpose==="normal")s.service=s.vehicle==="none"?"normal":"car";
-   S.chosen={};s.rooms={};
+   if(form==="route"){S.chosen={};s.rooms={};S.filters={};}
+   if(form==="out"||form==="back")delete S.chosen[form==="out"?"O":"R"];
  }
  S.notice="";render();
  root.querySelector('[data-form="'+el.dataset.form+'"]')?.focus({preventScroll:true});
@@ -365,23 +398,37 @@ document.addEventListener("change",e=>{
  if(id){const hadMessage=S.preview||S.notice;S.selected=e.target.checked?[...new Set([...S.selected,id])]:S.selected.filter(x=>x!==id);S.preview=false;S.notice="";const count=root.querySelector(".pick-count");if(count)count.textContent=S.selected.length+"건 선택";if(hadMessage){render();root.querySelector('[data-cancel="'+id+'"]')?.focus();}}
 });
 document.addEventListener("input",e=>{if(e.target.dataset.lookup==="code")S.lookup.code=e.target.value;});
+function addCabin(value,single){
+ const [leg,id]=value.split(":");
+ RoomPicker.add(S.form,chosen().find(x=>x.leg===leg),id,single);
+ S.notice="";
+}
 const actions={
  tab:v=>switchTab(v),case:preload,trial:startMockCancel,
  "clear-cancel":()=>{S.selected=[];S.preview=false;S.notice="";},
  swap:()=>{S.form.reverse=S.form.reverse==="in"?"out":"in";S.chosen={};S.notice="";},
- trip:v=>{S.form.trip=v;S.chosen={};S.notice="";},
+ trip:v=>{S.form.trip=v;S.notice="";},
  purpose:v=>{if(v===S.form.purpose)return;S.form.purpose=v;newService(S.form,Object.keys(services[v])[0]);S.chosen={};S.notice="";},
- service:v=>{newService(S.form,v);S.chosen={};S.notice="";},
- search:()=>{S.notice=M.validate(S.form);if(!S.notice){S.step=1;S.chosen={};}},
+ service:v=>{if(S.form.service===v)return;newService(S.form,v);S.chosen={};S.notice="";},
+ search:()=>{
+  S.notice=M.validate(S.form);if(S.notice)return;
+  for(const t of chosen()){
+    if(M.availability(S.form,t))delete S.chosen[t.leg];
+    else RoomPicker.reconcile(S.form,t);
+  }
+  S.step=1;
+ },
  sailing:v=>{const [leg,index]=v.split(":");selectLeg(leg,Number(index));S.notice="";},
  available:leg=>{S.filters["available"+leg]=!S.filters["available"+leg];},
  price:leg=>{S.filters["price"+leg]=!S.filters["price"+leg];},
  "filter-O":v=>S.filters.O=v,"filter-R":v=>S.filters.R=v,
- room:v=>{
-   const [leg,id]=v.split(":"),t=chosen().find(x=>x.leg===leg),s=S.form,a=s.rooms[leg];
-   const rem=M.heads(s)-a.reduce((sum,x)=>sum+x.n,0);
-   if(rem>0)a.push(M.allocate(s,t,id,rem));else s.rooms[leg]=[M.allocate(s,t,id)];
-   S.notice="";
+ room:v=>addCabin(v,false),
+ "add-unit":v=>addCabin(v,true),
+ "empty-rooms":leg=>{S.form.rooms[leg]=[];S.notice="";},
+ combo:v=>{
+   const [leg,first,last]=v.split(":"),t=chosen().find(x=>x.leg===leg);
+   const plan=RoomPicker.suggestions(S.form,t).find(p=>p.key===first+":"+last);
+   if(plan){S.form.rooms[leg]=plan.rows;S.notice="";}
  },
  "drop-room":v=>{const [leg,id]=v.split(":");S.form.rooms[leg]=S.form.rooms[leg].filter(x=>x.id!==id);S.notice="";},
  review:()=>{
@@ -391,7 +438,7 @@ const actions={
   else {
    for(const t of chosen()){const error=M.checkLeg(S.form,t);if(error){S.notice=legName(t.leg)+" · "+error;return;}}
    S.step=2;
-   if(S.form.checkout){S.form.checkout.agreeRefund=false;S.form.checkout.agreePet=false;}
+
   }
  },
  "select-leg":leg=>{S.selected=activeRecord().lines.filter(x=>x.active&&x.leg===leg).map(x=>x.id);S.notice="";S.preview=false;},
@@ -418,6 +465,16 @@ const actions={
  "refund-status":id=>{const b=activeRecord(),r=b.receipts.find(x=>x.id===id);if(r){r.status="환불 완료";persist();}}
 };
 document.addEventListener("click",event=>{
+ const counter=event.target.closest("button[data-adjust]");
+ if(counter){
+   const key=counter.dataset.adjust,delta=Number(counter.dataset.delta);
+   const select=counter.parentElement.querySelector("select");
+   select.value=String(Number(select.value)+delta);
+   updateForm(select);
+   const next=root.querySelector('[data-adjust="'+key+'"][data-delta="'+delta+'"]');
+   if(next&&!next.disabled)next.focus({preventScroll:true});
+   return;
+ }
  const custom=event.target.closest('button[data-vehicle-act],button[data-check]');
  if(custom)return moduleAction(custom);
  const hit=event.target.closest("[data-act]");
@@ -427,8 +484,15 @@ document.addEventListener("click",event=>{
  if(hit?.dataset.act==="to-cancel"){focusSection(document.getElementById("cancel-form"));return;}
  if(!hit||!actions[hit.dataset.act])return;
  event.preventDefault();
+ if(hit.dataset.act==="back"&&hasStep()){goToPreviousStep();return;}
  const previousStep=S.step;
+ const canPop=hasStep();
  actions[hit.dataset.act](hit.dataset.value||"");
+ if(S.tab==="book"){
+   if(hit.dataset.act==="case"&&S.step>0)enterSteps(0,S.step);
+   else if(["search","review"].includes(hit.dataset.act)&&S.step>previousStep)enterSteps(previousStep,S.step);
+   else if(hit.dataset.act==="pay"&&S.step<previousStep&&canPop)goToPreviousStep();
+ }
  render();
  if(hit.dataset.act==="preview-cancel"&&S.preview)focusSection(document.getElementById("cancel-review"),"center");
  else if(hit.dataset.act==="confirm-cancel")focusSection(root.querySelector(".cancel-receipt"),"center");
@@ -440,7 +504,7 @@ document.addEventListener("click",event=>{
  }
  else if(["swap","trip","service","filter-O","filter-R","price","available"].includes(hit.dataset.act))root.querySelector('[data-act="'+hit.dataset.act+'"]'+(hit.dataset.value?'[data-value="'+hit.dataset.value+'"]':''))?.focus({preventScroll:true});
  else if(hit.dataset.act==="purpose")root.querySelector('[data-act="purpose"][aria-pressed="true"]')?.focus({preventScroll:true});
- else if(hit.dataset.act==="sailing"||hit.dataset.act==="room"){
+ else if(["sailing","room","combo","add-unit","empty-rooms","drop-room"].includes(hit.dataset.act)){
    const leg=hit.dataset.value.split(":")[0];
    focusSection(document.getElementById("cabins-"+leg)||document.getElementById("leg-"+leg));
  }else if(S.notice)root.querySelector(".notice.error,.notice.warn,[role=status]")?.scrollIntoView({block:"center"});

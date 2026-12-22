@@ -98,6 +98,19 @@
 
 </details>
 
+### 5명이 객실을 나눠 쓰려면
+
+목포 출발, 성인 5명으로 항차를 조회한 뒤 퀸제누비아를 선택합니다. **2인실 2개 + 다인침대 1명**을 누르면 스위트룸 두 개에 네 명, 다인침대에 한 명이 배정됩니다. 다인실을 이용하는 한 명은 일반실로 바꿀 수도 있습니다. 판매 단위와 남은 수량에 맞는 조합만 표시됩니다.
+
+<table>
+<tr><th>5명 배정 완료</th><th>객실을 1실 줄여 2명 미배정</th></tr>
+<tr><td><img width="300" src="docs/images/group-five.png" alt="2인실 2개와 다인침대 한 자리로 다섯 명 배정"></td><td><img width="300" src="docs/images/group-edit.png" alt="객실을 줄이면 두 명의 남은 인원이 바로 표시되는 화면"></td></tr>
+</table>
+
+하단의 구간별 객실 요약을 누르면 배정 영역으로 돌아갑니다. 객실 수와 인원은 각각 조절할 수 있고, 유아는 별도 명단에 포함됩니다. 인원을 모두 배정해야 결제 전 확인 단계로 넘어갑니다.
+
+**휴대폰 뒤로가기**는 3D 투어가 열려 있다면 투어부터 닫고, 예약 화면에서는 명단·결제 → 항차·객실 → 여정 조건 순서로 이동합니다. 같은 탭에서 진행 중인 예약의 입력값을 유지하며, 항로나 항차를 바꾸면 해당 조건에 맞는 객실을 다시 선택해야 합니다.
+
 ## 3. 객실 카드에서 3D 단면도까지
 
 <img src="docs/images/pet-card.png" width="345" alt="펫 스탠다드 다인침대실의 판매 단위, 요금, 층과 주변 시설">
@@ -194,6 +207,8 @@ npm install --no-save --package-lock=false playwright
 npx playwright install chromium
 node tests/regression.cjs
 node tests/responsive.cjs
+node tests/tour-back.cjs
+node tests/booking-back.cjs
 ```
 
 - [예약·취소 검증](tests/regression.cjs)에서 편도와 왕복, 차량, 반려동물, 결제 오류, 취소 제한 등 49개 시나리오를 통과했습니다.
