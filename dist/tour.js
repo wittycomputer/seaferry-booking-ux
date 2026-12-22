@@ -60,9 +60,9 @@ function photographs(){
  image.onerror=()=>{if(image.isConnected)unavailable(true);};
  image.src=url;
 }
-async function open(vessel,id,initialView){
- view=initialView||"inside";which=0;
- ship=vessel;mode="rooms";index=Math.max(0,data().findIndex(x=>x.id===id));
+async function open(vessel,id,initialView,initialMode="rooms",point=0){
+ view=initialView||"inside";which=point;
+ ship=vessel;mode=initialMode;index=Math.max(0,data().findIndex(x=>x.id===id));
  if(!modal.open)modal.showModal();
  document.body.classList.add("in-tour");modal.scrollTop=0;
  setList();
@@ -79,6 +79,10 @@ async function open(vessel,id,initialView){
 }
 function setList(){
  const item=data()[index];
+ // Keep a single entry for the whole tour, including searches and deck changes.
+ if(history.state?.ferryTour){
+   history.replaceState({...history.state,ferryTour:[ship,item.id,view,mode,which]},"");
+ }
  $("voy-title").textContent=Fleet[ship].name;
  $("voy-ships").innerHTML=Object.entries(Fleet).map(([id,x])=>btn("ship",x.name,id,id===ship)).join("");
  $("voy-tabs").innerHTML=btn("mode","객실·좌석 "+Fleet[ship].rooms.length,"rooms",mode==="rooms")+btn("mode","편의시설 "+Amenities[ship].length,"amenities",mode==="amenities");
@@ -121,7 +125,7 @@ modal.addEventListener("click",e=>{
  if(!hit)return;
  const {v,val}=hit.dataset;
  if(v==="previous-photo"||v==="next-photo"){const n=globalThis.VoyPhotos?.[ship]?.[mode]?.[data()[index].id]?.length||1;slide=(slide+n+(v==="next-photo"?1:-1))%n;photographs();return;}
- if(v==="close")return modal.close();
+ if(v==="close")return dismiss();
  if(v==="plus"||v==="minus"){scale=clamp(scale*(v==="plus"?1.2:1/1.2),.72,2.6);return paint();}
  if(v==="home"){reset();return paint();}
  if(v==="view")view=val;
@@ -136,11 +140,59 @@ modal.addEventListener("click",e=>{
  if(scene)build();
  if(["ship","mode","item"].includes(v))modal.querySelector('[data-v="'+v+'"][aria-pressed=true]')?.focus({preventScroll:true});
 });
-document.addEventListener("click",e=>{const hit=e.target.closest("[data-tour]");if(hit)open(hit.dataset.tour,hit.dataset.room,hit.dataset.view);});
 const tourLinks={"#tour":["suite","outside"],"#map":["suite","map"],"#pet":["petBed","map"],"#suite":["suite","inside"],"#pet-room":["petBed","inside"]};
-modal.addEventListener("close",()=>{if(tourLinks[location.hash])history.replaceState(null,"","#book");document.body.classList.remove("in-tour");pts.clear();$("voy-photos").replaceChildren();cancelAnimationFrame(frame);});
-function openFromLink(){const dest=tourLinks[location.hash];if(dest)open("q1",...dest);}
-window.addEventListener("hashchange",openFromLink);queueMicrotask(openFromLink);
+let returning=false;
+document.addEventListener("click",e=>{
+ const hit=e.target.closest("[data-tour]");
+ if(!hit||modal.open||returning)return;
+ const target=[hit.dataset.tour,hit.dataset.room,hit.dataset.view];
+ // Use the current URL, so the booking form and its scroll position stay intact.
+ history.pushState({...history.state,ferryTour:target},"");
+ open(...target);
+});
+function dismiss(){
+ if(returning)return;
+ if(history.state?.ferryTour&&history.length>1){
+   returning=true;
+   history.back();
+ }else modal.close();
+}
+modal.addEventListener("cancel",e=>{
+ if(e.cancelable){e.preventDefault();dismiss();}
+});
+modal.addEventListener("close",()=>{
+ if(modal.open)return;
+ document.body.classList.remove("in-tour");pts.clear();$("voy-photos").replaceChildren();cancelAnimationFrame(frame);
+ // Some mobile browsers dismiss a native dialog without a cancelable event.
+ if(history.state?.ferryTour&&!returning){
+   if(history.length>1)dismiss();
+   else history.replaceState(null,"",tourLinks[location.hash]?"#book":location.href);
+ }
+});
+function syncTour(initial=false){
+ returning=false;
+ const current=history.state?.ferryTour;
+ if(current){
+   if(!modal.open||initial)open(...current);
+   return;
+ }
+ const dest=tourLinks[location.hash];
+ if(!dest){if(modal.open)modal.close();return;}
+ const target=["q1",...dest],entry={...history.state,ferryTour:target};
+ if(initial){
+   // A shared link has no booking entry underneath it yet. Keep the shared URL.
+   const url=location.href;
+   history.replaceState(history.state,"","#book");
+   history.pushState(entry,"",url);
+ }else{
+   // A same-page hash navigation already added an entry.
+   history.replaceState(entry,"");
+ }
+ open(...target);
+}
+window.addEventListener("popstate",()=>syncTour());
+window.addEventListener("hashchange",()=>syncTour());
+queueMicrotask(()=>syncTour(true));
 function reset(){scale=1;az=view==="inside"?.51:view==="map"?-.22:-.49;el=view==="inside"?.57:view==="map"?.92:.315;begin=0;}
 function setup(){
  const T=THREE;
