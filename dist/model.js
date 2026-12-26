@@ -10,7 +10,19 @@
   };
   const names={adult:"성인",child:"소아",infant:"유아"};
   const tickets={standard:["정액",1],jeju:["제주도민",.8],student:["중고생",.9],group:["일반단체 · 20명 이상",.9],senior:["경로",.8],light:["장애인 경증",.8],military:["현역 군인",.9],severe:["장애인 중증",.5],veteran:["유공자 1~5급",0],merit:["유공자 6급 이상",.5],sea:["바다로티켓",.5],child:["일반소아",.5],twelve:["초등생 만 12세",.5],free:["소아무임 · 12~24개월 미만",0],infant:["유아 · 12개월 미만",0]};
-  const dateOffset=(days)=>{const d=new Date();d.setDate(d.getDate()+days);return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");};
+  // The displayed timetable and the booking cutoff share the same port time.
+  const portClock=()=>new Date(Date.now()+9*60*60*1000).toISOString();
+  function shiftDate(day,days){
+    const d=new Date(day+"T00:00:00Z");
+    d.setUTCDate(d.getUTCDate()+days);
+    return d.toISOString().slice(0,10);
+  }
+  const dateOffset=days=>shiftDate(portClock().slice(0,10),days);
+  const departed=t=>t.day+"T"+t.time<=portClock().slice(0,16);
+  function studentOffer(s){
+    return s.route==="mokpo"&&s.out>="2026-11-20"&&s.out<="2026-12-31"&&
+      (s.trip!=="round"||(s.back>=s.out&&s.back<="2026-12-31"));
+  }
   function initial(){return {...defaults,out:dateOffset(4),back:dateOffset(6),fare:{},rooms:{},carsByLeg:{},
     vehicleCount:1,vehicleModel:0,vehicleLoad:"empty",handoff:"terminal"};}
   function passengers(s){
@@ -52,7 +64,7 @@
     }
     if(s.service==="bicycle"&&!(s.bikes||s.eBikes||s.trailers||s.scooter))return "자전거 또는 전동킥보드를 한 대 이상 선택해 주세요.";
     if(s.racks>s.bikes+s.eBikes)return "일반·전기자전거 대수에 맞춰 캐리어 수를 선택해 주세요.";
-    if(s.service==="student"&&(s.route!=="mokpo"||s.out<"2026-11-20"||(s.trip==="round"?s.back:s.out)>"2026-12-31"))return "수험생 행사는 2026년 11월 20일~12월 31일 목포 ↔ 제주 구간입니다. 다른 날짜라면 일반 예약을 선택해 주세요.";
+    if(s.service==="student"&&!studentOffer(s))return "수험생 행사는 2026년 11월 20일~12월 31일 목포 ↔ 제주 구간입니다. 다른 날짜라면 일반 예약을 선택해 주세요.";
     if(s.service==="blood"&&s.route==="chuja")return "추자 ↔ 제주 구간은 헌혈 할인 대상에서 제외됩니다.";
     if(s.purpose==="discount"&&!s.proof)return "할인 대상과 증빙 조건을 확인해 주세요.";
     if(["car","delivery","cargo","motor"].includes(s.service)&&s.vehicle==="none")return "선적할 차량 종류를 선택해 주세요.";
@@ -91,6 +103,7 @@
     return "";
   }
   function availability(s,t){
+    if(departed(t))return "출항 마감 · 다음 항차를 선택하세요.";
     if(s.service!=="delivery"&&t.seats<s.adult+s.child)return "여객석 부족";
     if(petCount(s,t)){
       const issue=petInput(s,t);
@@ -179,6 +192,7 @@
     return "";
   }
   function checkLeg(s,t){
+    if(departed(t))return "출항 시각이 지났습니다. 다른 항차를 선택해 주세요.";
     return checkRooms(s,t)||Vehicles.validate(s,t);
   }
   function lines(s,selection,extra=0){
@@ -277,6 +291,6 @@
     ["pet-round","왕복 반려동물","가는 편 2인과 반려견, 오는 편 2인"],
     ["sm-cargo","화물 선적 제한","산타모니카 4.5톤은 선적 불가"]
   ];
-  const api={initial,dateOffset,validate,sailing,availability,tripOrder,lines,sum,booking,refund,cancel,presets,ROUTES,schedule,passengers,tickets,room,rooms,roomLabel,stock,price,restriction,heads,allocate,checkLeg,initLeg,petCount,defaultRooms,checkRooms};
+  const api={initial,dateOffset,shiftDate,departed,studentOffer,validate,sailing,availability,tripOrder,lines,sum,booking,refund,cancel,presets,ROUTES,schedule,passengers,tickets,room,rooms,roomLabel,stock,price,restriction,heads,allocate,checkLeg,initLeg,petCount,defaultRooms,checkRooms};
   if(typeof module!=="undefined")module.exports=api;else scope.Ferry=api;
 })(globalThis);

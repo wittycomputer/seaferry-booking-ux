@@ -9,7 +9,8 @@ const { join }=require("node:path");
  await page.clock.setFixedTime(new Date('2026-12-22T03:00:00Z'));
  const unexpected=[];
  page.on("pageerror",e=>{unexpected.push(e.message);console.error(e.stack)});
- await page.goto(pathToFileURL(process.env.FERRY_DEMO_INDEX||join(__dirname,"..","dist","index.html")).href);
+ const entry=process.env.FERRY_DEMO_INDEX||join(__dirname,"..","dist","index.html");
+ await page.goto(/^(https?:|file:)/i.test(entry)?entry:pathToFileURL(entry).href);
  const click=(act,value)=>page.locator(value===undefined?'button[data-act="'+act+'"]':'button[data-act="'+act+'"][data-value="'+value+'"]').first().click();
  const see=async(text)=>{await page.getByText(text,{exact:false}).filter({visible:true}).first().waitFor({state:"visible"});};
  async function use(key){await page.locator('nav a[data-value="cases"]').click();await click("case",key);}
@@ -34,7 +35,7 @@ const { join }=require("node:path");
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await verify("편도 1인",async()=>{await use("walk");await payFromSearch(false);await see("35,400원");});
  await verify("왕복 가족 차량",async()=>{await use("round");await click("search");await click("sailing","O:0");await click("sailing","R:0");await click("review");await see("오는 편 · 차량 1대");await click("back");await see("선택됨");await click("review");await pay();await see("예약 확정");});
- await verify("동일 날짜 역순 출항 차단",async()=>{await use("round");await page.locator('[data-form="vehicle"]').selectOption("none");const out=await page.locator('[data-form="out"]').inputValue();await page.locator('[data-form="back"]').fill(out);await click("search");await click("sailing","O:2");await click("sailing","R:0");await click("review");await see("나중에 출항");});
+ await verify("동일 날짜 역순 출항 차단",async()=>{await use("round");await page.locator('[data-form="vehicle"]').selectOption("none");const out=await page.locator('[data-form="out"]').inputValue();await page.locator('[data-form="back"]').fill(out);await click("search");await click("sailing","O:2");await see("가는 편 도착 전 출항");assert.equal(await page.locator('[data-act=sailing][data-value^="R:"]').count(),0);await click("next-day","R");await click("sailing","R:0");await click("review");await see("결제 전 확인");});
  await verify("여객석 매진",async()=>{await use("sold");await see("여객석 매진");assert.equal(await page.locator('[data-act="sailing"][data-value="O:0"]').count(),0);});
  await verify("차량 만석",async()=>{await use("car-full");await see("차량 선적 만석");assert.equal(await page.locator('[data-value="O:0"]').count(),0);await click("remove-car");await click("sailing","O:0");});
  await verify("인원 오류",async()=>{await use("invalid");await click("search");await see("성인 1명 이상");});

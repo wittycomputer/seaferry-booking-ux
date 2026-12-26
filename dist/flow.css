@@ -1,0 +1,175 @@
+/* Shared input and navigation styles for the visible booking steps */
+:root{--deep:#074153;--pale:#eef8f7;--tint:#c2e2e1}
+#app :is(.form-group,.vh-guide,.vh-bikes,.pax-row,.checkout section,.other-rooms,.allocation,.leg,.flow-nav,[id^="vehicle-"]){scroll-margin-top:12px}
+#app [tabindex="-1"]:focus{outline:none}
+.form-group,.sample-links{margin-top:17px;padding-top:15px;border-top:1px solid var(--line)}
+.form-group h3,.sample-links h3,.vh-bikes h3,.vh-guide h3,.other-rooms h3{font-size:1rem;letter-spacing:-.03em}
+.pax-count{display:grid;gap:6px;min-width:0}
+.pax-count label{font-weight:700;font-size:.92rem}
+.pax-row .counter{height:46px;grid-template-columns:minmax(29px,1fr) minmax(32px,1.25fr) minmax(29px,1fr);overflow:hidden}
+.pax-row .counter button{font-size:1.25rem;color:#00565b;background:#f0f8f8;border-radius:0}
+.pax-row .counter button:disabled{opacity:.55;background:#f7fafb}
+.pax-row .counter select{font-weight:800;font-size:.98rem;line-height:1.45;letter-spacing:-.05em;padding:0}
+.pax-row .counter :focus-visible{outline-offset:-3px}
+.pax-row .counter:has(button[data-delta="-1"]:enabled){border-color:#7cbeb9;background:#fcffff}
+.form-group .fields,.vh-guide p{margin:10px 0 0}
+.form-group .transport-fields,.form-group .pet-entry{background:transparent;padding:0}
+.form-group .field{color:#365467;font-size:.89rem}
+.form-group .field select{font-size:1rem}
+.form-group .help{margin-left:auto}
+.form-group .help summary{color:var(--accent-dark);font-weight:700;font-size:.88rem;cursor:pointer;padding:4px 0}
+.form-group .help[open]{width:100%}
+.form-group .help p,.date-hint,.eligibility{border-radius:9px;background:#f2f7f8;padding:9px 12px;color:#395868}
+#app .fares-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,146px),1fr))}
+#app .fares-grid>.field:last-child:nth-child(3){grid-column:auto}
+#app .fares-grid:has(>.field:nth-child(7)){max-height:286px;overflow-y:auto;padding:4px;scrollbar-gutter:stable}
+#app .form-group:has(.field:only-child):not(#fare-options)>.fields{margin:0}
+.form-group .field:only-child{grid-column:1/-1}
+.form-group:has(.field:only-child):not(#fare-options) .field:only-child{display:flex;justify-content:space-between;align-items:center;gap:10px}
+#app .form-group:not(#fare-options) .field:not(.pax-count):only-child select{width:48%;min-width:115px}
+.form-group:has(.field:only-child):not(#fare-options)>h3{display:none}
+#app #companions .field:only-child,#app #optional-car .field:only-child{font-size:1rem;color:var(--ink)}
+.sample-links>div,.flow-nav,.other-rooms{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sample-links>div{margin-top:10px}
+.sample-links .btn,.flow-nav .btn,.other-rooms .btn{background:#eef8f8;color:#00585c;border-color:#c2dfdf;font-size:.9rem;min-height:42px}
+.sample-links .btn,.flow-nav .btn{flex:1 1 auto;white-space:nowrap;padding-inline:7px}
+.sample-links .btn:hover,.flow-nav .btn:hover,.other-rooms .btn:hover{background:#d8f1ec}
+.demo-resources{border-bottom:1px solid var(--line);padding:12px 0}
+.flow-nav{margin:12px 0 17px;gap:6px}
+.other-rooms{justify-content:space-between;margin:17px 0 8px}
+.stock-preview{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px 16px;color:#405b6a;font-size:.88rem}
+.stock-preview span{white-space:nowrap}.stock-preview b{color:#123a49}
+.sailing>.closed-sailing{border-radius:8px;color:#87490e;background:#fff5e6}
+.sailing:has(.closed-sailing){background:#f7fafb}
+.sailing:has(.closed-sailing) .numbers{opacity:.92}
+#app .dock-inner .btn[data-act=pay-status]{white-space:normal;line-height:1.3}
+#app .checkout+.notice{margin-bottom:8px}
+#app #bill+.kv{margin-top:8px}
+#app .card .checkout .co-check{cursor:pointer}
+#app .sailing:has(.closed-sailing) .numbers .tag:not(.bad){background:#e7edf0;color:#4e6371}
+#app .notice[role="alert"]:focus-visible{outline:none}
+.shift-day{background:#fff5e6;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;border-radius:10px;word-break:keep-all;color:#6d410d;font-size:.91rem;margin-bottom:10px}
+.shift-day .btn{white-space:nowrap;color:#744000;border-color:#d7ba93}
+.inventory summary{display:list-item;min-height:38px;line-height:24px;font-size:.89rem}
+.quick-rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,27%),1fr));gap:7px;margin-top:12px}
+.quick-rooms button{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;background:#fff;color:#284c5f;border:1px solid #bfd3da;border-radius:10px;font-size:.9rem;word-break:keep-all;overflow-wrap:anywhere}
+.quick-rooms button strong{font-weight:750;font-size:.95rem;color:#103448;letter-spacing:-.045em}
+.quick-rooms button[aria-pressed=true]{color:#00575c;background:#e8f7f5;border-color:#007679;box-shadow:inset 0 0 0 1px #007679}
+.quick-rooms button[aria-pressed=true] span:before{content:"✓ ";font-weight:800}
+.quick-rooms button:hover{background:#e8f7f5}
+#app .vh-guide,#app .vh-bikes{border-top:1px solid var(--line);padding-top:15px;margin-top:4px}
+.vh-bikes h3,.vh-guide h3{margin-bottom:10px}
+.vh-guide .btn,.vh-bikes p,.transport-fields+.mini{margin-top:9px}
+.vh-bikes h3,.stock-preview,.pax-count,.form-group{word-break:keep-all}
+#app .near-input{margin-bottom:12px}
+#bill h3{margin-bottom:8px}
+#app .journey-dock .primary:is([data-act=pay],[data-act=pay-status]):after{display:none}
+#app .journey-dock .primary[data-act=pay]{background:#005a61}
+#app .journey-dock .primary[data-act=pay]:after{content:none}
+.in-booking .hero{min-height:0;margin:12px 0;padding:13px 18px;align-items:center}
+.in-booking .hero h1{font-size:1.3rem;margin:0}
+.in-booking .hero #subtitle,.in-booking .hero .context{display:none}
+.in-booking .hero:before{background-position:60% bottom;background-size:auto 100%}
+.in-booking .hero-controls{align-items:center;flex-direction:row;align-self:center}
+#app .dock-inner .primary{max-width:100%}
+@media(min-width:800px){
+ #app .bikes-entry{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #app .bikes-entry>.field:last-child{grid-column:auto}
+ #app .form-group .transport-fields:not(.bikes-entry):has(.field:only-child),#app .form-group .pet-entry:has(.field:only-child){max-width:100%}
+}
+@media(max-width:800px){
+ .in-booking .hero{margin:10px 0 4px;padding:10px 12px;gap:8px}
+ .in-booking .hero .demo-label{display:none}
+ .in-booking .hero h1{font-size:1.05rem}
+ .in-booking .hero:before{background-size:auto 72%;background-position:54% bottom}
+ #app .form-group .fields{margin-bottom:0}
+ #app .form-group .field:only-child{grid-column:1/-1}
+ #app .form-group .pet-entry:has(>.field:nth-child(2)){grid-template-columns:repeat(2,minmax(0,1fr))}
+ .flow-nav .btn{font-size:.86rem;padding-inline:6px}
+ .stock-preview{gap:4px 12px}
+ .journey-dock:has(.dock-legs) .primary{min-width:0}
+}
+@media(max-width:490px){
+ .in-booking .hero:before{display:none}
+ .in-booking .hero{background:#e2f2f3}
+ .in-booking .hero .tour-hero{padding:6px 10px}
+ .pax-row .counter select{font-size:.91rem}
+ .pax-row .counter{grid-template-columns:minmax(27px,1fr) minmax(33px,1.3fr) minmax(27px,1fr)}
+ .form-group .fields .field select{padding-left:8px;font-size:.92rem}
+ .pax-row .counter button{font-size:1.14rem}
+ .journey-dock .dock-inner .primary[data-act=pay]{min-width:105px;padding-inline:10px;font-size:.9rem}
+ #app .fields.three.pax-row{gap:7px}
+}
+@media(max-width:375px){
+ .pax-row .counter{grid-template-columns:1fr minmax(30px,1.15fr) 1fr;height:43px}
+ .pax-row .counter select{font-size:.82rem}
+ #app .fields.three.pax-row{gap:5px}
+ .quick-rooms{gap:4px}
+ .quick-rooms button,.quick-rooms button strong{font-size:.82rem}
+ #app .dock-inner .btn{min-width:0}
+ .flow-nav{display:grid;grid-template-columns:repeat(2,1fr)}
+ .shift-day{align-items:stretch;flex-direction:column}
+ .journey-dock .dock-legs .small,.dock-inner>.small{font-size:.79rem;padding-inline:6px}
+}
+
+.steps li>button{display:flex;align-items:center;gap:5px;border:0;min-height:32px;background:transparent;padding:0;color:var(--accent-dark);font:inherit;letter-spacing:inherit;text-decoration:underline;text-underline-offset:4px;text-decoration-color:#abc9cc}
+.stay-days{display:flex;gap:6px;align-items:center;justify-content:flex-end;margin:-1px 0 12px}
+.stay-days button{flex:1 1 22%;border:1px solid #c7d9df;border-radius:9px;color:#294d60;font-size:.9rem;min-height:39px;font-weight:650;background:white}
+.stay-days button[aria-pressed=true]{background:#e2f5f3;color:#00565e;border-color:#78bcb9}
+.pax-count .counter{height:45px;overflow:hidden;grid-template-columns:minmax(28px,1fr) minmax(33px,1.18fr) minmax(28px,1fr)}
+.pax-count .counter button{background:#f2f8f8;border-radius:0}
+#app .pax-count .counter select{background:transparent;border:0;border-radius:0;font-size:.94rem;letter-spacing:-.05em;font-weight:750;padding:0;min-height:0;height:100%;text-align-last:center}
+.pax-count .counter :focus-visible{outline-offset:-3px}
+.pax-count .counter button:enabled:hover{background:#d3efec}
+.pax-count .counter:has(button[data-delta="-1"]:enabled){border-color:#7cbeb9;background:#fcffff}
+#app #companions .pax-count:only-child .counter{width:48%;min-width:115px}
+#app #companions .pax-count:only-child label{font-size:1rem}
+#app .fields:has([data-form=vehicleLoad])>.field:first-child select{font-size:.91rem}
+@media(max-width:440px){
+ #app .fields.transport-fields:has([data-form=vehicleLoad])>.field{grid-column:1/-1}
+ #app .transport-fields:has([data-form=vehicleLoad]) .pax-count{display:flex;align-items:center;justify-content:space-between}
+ #app .transport-fields:has([data-form=vehicleLoad]) .counter{width:50%}
+ .card .room{padding:12px;gap:5px}
+ .card .room .room-map{margin:2px 0}
+ .card .room h3{font-size:1.02rem}
+ .card .room .mini{font-size:.88rem}
+ .quick-rooms+.split-panel{margin-top:10px}
+}
+@media(max-width:375px){
+ .pax-count .counter{grid-template-columns:1fr minmax(31px,1.15fr) 1fr}
+ #app .pax-row .counter select{font-size:.8rem}
+ .steps li>button{gap:2px}
+ .pax-count label{font-size:.86rem}
+}
+
+#app #companions .pax-count .counter{grid-template-columns:1fr minmax(49px,1.3fr) 1fr}
+#app .fields.transport-fields:has([data-form=vehicleCount]) .pax-count .counter{grid-template-columns:1fr minmax(36px,1.1fr) 1fr}
+#app .pax-count .counter button{padding:0;min-width:0}
+@media(max-width:369px){
+  #app .fields.transport-fields:has([data-form=vehicleCount])>.field{grid-column:1/-1}
+  #app .fields.transport-fields:has([data-form=vehicleCount]) .pax-count{display:flex;justify-content:space-between;align-items:center}
+  #app .fields.transport-fields:has([data-form=vehicleCount]) .counter{width:52%}
+  #app .pet-entry:not(:has(.pax-count:only-child)) .field{grid-column:1/-1}
+  #app .pet-entry .pax-count{display:flex;align-items:center;justify-content:space-between}
+  #app #companions .pax-count .counter{width:52%}
+}
+
+.optional-inputs{background:#f3f8fa;border-radius:14px;padding:13px 14px 14px;margin-top:18px}
+.extra-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:1rem}
+.extra-heading span{font-size:.86rem;color:#3a6072}
+.optional-inputs .form-group{margin-top:11px;padding-top:12px}
+.optional-inputs .form-group h3,.optional-inputs .form-group>.fields:has(>.field:only-child) label{font-size:.94rem}
+.optional-inputs .counter{background:white}
+#app .optional-inputs .counter button{background:#e9f4f5}
+#app .optional-inputs .pet-entry:has(>.field:nth-child(2)){grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr))}
+#app .optional-inputs .field select{font-size:.94rem}
+@media(max-width:410px){
+ .optional-inputs{padding:12px 10px}
+ #app .optional-inputs .pet-entry:has(>.field:nth-child(2))>.field{grid-column:auto}
+ #app .optional-inputs .pet-entry .pax-count{display:grid}
+ #app .optional-inputs #companions .pet-entry .pax-count:not(:only-child) .counter{width:100%}
+ #app .optional-inputs #companions .pet-entry .pax-count:only-child{display:flex}
+ #app .optional-inputs #optional-car .transport-fields:has(>.field:nth-child(2))>.field{grid-column:1/-1}
+ #app .form-group .pax-count:only-child label{font-size:.94rem}
+}
+@media(max-width:365px){.journey-dock .dock-total span{font-size:.73rem;word-break:keep-all}.pax-count label{letter-spacing:-.05em}}

@@ -65,7 +65,7 @@
         <p class="mini">${p.birth} · ${p.gender} · ${p.nationality}</p></div>`;
     });
     const passengers=delivery(s)?'<p class="mini">차량만 보내는 탁송은 승선자 명단이 필요 없습니다.</p>':
-      `<section><h3>승선자 명단 · ${rows.length}명</h3>
+      `<section id="roster"><h3>승선자 명단 · ${rows.length}명</h3>
         ${toggle("roster",[["now","명단 입력"],["later","명단 미입력"]],c.deferred?"later":"now")}
         ${c.deferred ? '<p class="notice">승선 전 예약 조회에서 유아를 포함한 전원의 명단을 입력해 주세요.</p>' :
           `<p class="mini">가상 승객을 자동으로 채웠습니다. 이름을 눌러 다른 프로필로 바꿀 수 있습니다.</p>
@@ -78,7 +78,7 @@
        <div class="co-grid">${select("card","가상 카드",options.card,c.card)}
        ${select("months","할부 기간",options.months,c.months,n=>n?n+"개월":"일시불")}</div>`;
     return `<div class="checkout">
-      <section><h3>예약자 정보</h3>
+      <section id="contact"><h3>예약자 정보</h3>
         <p class="mini">모든 정보는 가상 예시입니다. 실명과 실제 연락처는 받지 않습니다.</p>
         <div class="co-grid">${select("representative","대표자명",pool,c.representative)}
           ${select("phone","휴대폰 번호",options.phone,c.phone)}
@@ -88,11 +88,11 @@
         ${hasPet(s)?'<p class="mini">반려동물 · 가는 편 '+Ferry.petCount(s,"O")+'마리'+(s.trip==="round"?' · 오는 편 '+Ferry.petCount(s,"R")+'마리':'')+'</p>':""}
       </section>
       ${passengers}
-      <section><h3>결제 수단</h3>
+      <section id="payment"><h3>결제 수단</h3>
         ${toggle("payment",[["card","카드 결제"],["bank","가상계좌"]],c.payment)}
         ${payment}
       </section>
-      <section><h3>필수 확인 사항</h3>
+      <section id="consent"><h3>필수 확인 사항</h3>
         ${check("agreeAll","전체 동의",c.agreeRefund && (!hasPet(s)||c.agreePet))}
         ${!hasPet(s)?"":check("agreePet","반려동물은 일반 객실에 동반할 수 없으며, 승선 시 전용 케이지가 필요함을 확인했습니다.",c.agreePet)}
         ${check("agreeRefund","취소 시점에 따라 수수료가 달라지는 환불 규정에 동의합니다.",c.agreeRefund)}

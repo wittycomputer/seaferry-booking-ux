@@ -287,14 +287,14 @@
     const carsUI=plan.kind?inventory(t,cars)+
       delivery+cars.map((car,i)=>carEditor(plan,t.leg,car,i,t)).join("")+walkChoice+
       btn("add",atLimit?"추가 선적 공간 없음":"＋ 차량 추가",atLimit?" disabled":"")+
-      '<details class="vh-guide"><summary>차량 선적 전 확인 사항'+(plan.checked?" · 확인함":"")+'</summary>'+
+      '<section class="vh-guide"><h3>차량 선적 전 확인 사항'+(plan.checked?" · 확인함":"")+'</h3>'+
       '<p class="mini">차량 종류와 전기차 여부를 확인하세요. 일요일과 공휴일은 할증이 적용될 수 있습니다. 출항 전 선적 장소와 마감 시각은 '+official("p402","선박별 차량 안내")+'에서 확인하세요.</p>'+
-      btn("check",plan.checked?"확인 취소":"확인 및 동의 · 모의",' aria-pressed="'+plan.checked+'"')+'</details>':"";
+      btn("check",plan.checked?"확인 취소":"확인 및 동의 · 모의",' aria-pressed="'+plan.checked+'"')+'</section>':"";
     const biketotal=plan.bikes+plan.eBikes+plan.scooter+plan.trailers;
-    const bicycleUI=plan.delivery?"":'<details class="vh-bikes" id="cycles-'+t.leg+'"'+(biketotal||s.service==="bicycle"?" open":"")+'><summary>'+gap(s,t)+' 자전거 · 전동킥보드'+(biketotal?"　"+biketotal+"대":"")+'</summary>'+
+    const bicycleUI=plan.delivery?"":'<section class="vh-bikes" id="cycles-'+t.leg+'"><h3>'+gap(s,t)+' 자전거 · 전동킥보드'+(biketotal?"　"+biketotal+"대":"")+'</h3>'+
       '<div class="vh-grid">'+qty("bikes","일반 자전거",plan.bikes,50)+qty("eBikes","전기자전거",plan.eBikes,50)+
       qty("carrier","캐리어 추가",plan.carrier,plan.bikes+plan.eBikes,"개")+qty("trailers","트레일러 장착 자전거",plan.trailers,50)+qty("scooter","전동킥보드",plan.scooter,50)+'</div>'+
-      cycleBill(plan)+'<p class="mini">트레일러 장착 자전거는 한 대로 셉니다. 캐리어는 일반·전기자전거에만 추가하세요. '+official("p407","자전거 선적 안내")+'</p></details>';
+      cycleBill(plan)+'<p class="mini">트레일러 장착 자전거는 한 대로 셉니다. 캐리어는 일반·전기자전거에만 추가하세요. '+official("p407","자전거 선적 안내")+'</p></section>';
     const amount=lines(s,t).reduce((sum,row)=>sum+row.amount,0);
     return '<section class="vh-wrap" aria-label="'+gap(s,t)+' 선적">'+
       (plan.kind?'<h3>'+gap(s,t)+" "+({delivery:"차량 탁송",cargo:"화물차 선적",motor:"바이크 선적"}[s.service]||"차량 예약")+'</h3>':"")+carsUI+bicycleUI+

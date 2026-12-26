@@ -6,6 +6,18 @@
 
 > 비공식 모의 체험판입니다. 로그인과 실명 입력 없이 가상 승객을 사용합니다. 항차, 잔여석, 운임, 결제와 환불은 예시이며 선사의 실시간 예약 시스템에 연결되지 않습니다.
 
+## 예약할 때 바로 보이는 선택 항목
+
+왕복이라면 가는 날을 고른 뒤 **당일, 1박, 2박, 3박** 중 하나를 누르거나 오는 날을 직접 지정합니다. 당일에 돌아올 배가 없으면 **다음 날 조회**로 다음 일정을 확인할 수 있습니다.
+
+<table>
+<tr><th>인원과 추가 선적</th><th>항차 선택 직후의 객실과 요금</th></tr>
+<tr><td valign="top"><img width="310" src="docs/images/flow-choices.jpg" alt="승객별 할인과 반려동물, 자전거 수량이 펼쳐진 왕복 예약 화면"></td><td valign="top"><img width="310" src="docs/images/flow-cabins.jpg" alt="퀸제누비아Ⅱ의 일반실, 다인침대, 스위트 요금과 오는 편 선택 버튼"></td></tr>
+<tr><td width="50%">하단의 <b>인원·옵션</b>을 누르면 승객별 할인과 반려동물, 자전거, 전동킥보드 수량을 한 화면에서 바꿀 수 있습니다. 수량은 더하기와 빼기 버튼으로 조절하거나 숫자를 눌러 지정합니다.</td><td width="50%">항차를 고르면 객실과 요금이 바로 보입니다. 배정 인원과 예상 결제액을 확인한 뒤 하단의 <b>오는 편 선택</b>으로 이동합니다. 양쪽 배정이 끝나면 같은 자리에 <b>요금 확인</b>이 표시됩니다.</td></tr>
+</table>
+
+취소할 항목을 고르고 환불액을 확인한 뒤에도 뒤로가기로 선택을 고칠 수 있습니다. 모의 결제와 취소는 마지막 확인 버튼을 눌러야 완료됩니다.
+
 ## 일행과 선적 조건을 함께 확인하기
 
 [시나리오 열기](https://ferry-booking-lab-1222.fast-squid-5582.chatgpt.site/#cases)에서 **5명 객실 나누기**, **왕복 반려동물**, **화물 선적 제한**을 바로 체험할 수 있습니다.
@@ -91,7 +103,7 @@
 
 ### 예약 유형에 맞춰 바뀌는 선적 입력란
 
-이전 화면에서는 차종 선택이 날짜 옆에 있고 승객 수 아래에 자전거 대수가 항상 표시됐습니다. 이제 예약 유형 바로 아래에서 선적할 대상과 대수를 확인할 수 있습니다.
+‘여객과 차량’을 고르면 차종과 대수가, ‘화물차’를 고르면 톤수와 적재 상태가 표시됩니다. 차량을 선택했다가 다른 예약 유형을 확인하고 돌아와도 입력한 차종과 대수는 유지됩니다.
 
 <table>
   <tr><th>여객과 차량</th><th>화물차</th></tr>
@@ -111,7 +123,7 @@
 
 <img width="340" src="docs/images/transport-bicycle.png" alt="자전거 2대 선택">
 
-자전거만 싣는 경우 ‘화물·자전거·탁송’에서 ‘자전거’를 선택합니다. 차량도 함께 싣는 경우 ‘여객과 차량’에서 차종과 대수를 고른 뒤 ‘반려동물 · 추가 선적’을 열어 자전거를 추가합니다.
+자전거만 싣는 경우 ‘화물·자전거·탁송’에서 ‘자전거’를 선택합니다. 차량도 함께 싣는 경우 ‘여객과 차량’에서 차종과 대수를 고른 뒤 ‘추가 동반·선적’에서 자전거 대수를 바로 지정합니다.
 </details>
 
 여정 조건에서 고른 값은 가는 편과 오는 편에 각각 적용됩니다. 항차 선택 후에는 구간별로 차량명과 적재 상태 등을 따로 수정할 수 있습니다. 뒤로 갔다가 같은 조건으로 다시 조회하면 구간별 변경 내역을 유지합니다.
@@ -245,6 +257,7 @@ python -m http.server 8080 --bind 127.0.0.1 --directory dist
 | 차량, 결제, 예약 후 처리 | [vehicles.js](dist/vehicles.js), [checkout.js](dist/checkout.js), [after.js](dist/after.js) |
 | 선체와 객실, 편의시설 렌더링 | [exterior.js](dist/exterior.js), [cabin-model.js](dist/cabin-model.js), [spaces.js](dist/spaces.js) |
 | 층별 좌표, 검색, 모형과 사진 전환 | [deck-q1.js](dist/deck-q1.js), [deck.js](dist/deck.js), [finder.js](dist/finder.js), [tour.js](dist/tour.js) |
+| 수량 조절, 단계 이동, 선택값 복원 | [flow.js](dist/flow.js), [flow.css](dist/flow.css) |
 | 모바일 버튼과 화면 구성 | [journey.css](dist/journey.css), [style.css](dist/style.css) |
 
 자동 검증에는 Node.js와 Playwright를 사용합니다. Chromium을 설치하거나 환경 변수 `CHROME_PATH`에 Chrome 실행 경로를 지정합니다.
@@ -257,9 +270,11 @@ node tests/responsive.cjs
 node tests/tour-back.cjs
 node tests/booking-back.cjs
 node tests/transport.cjs
+node tests/flow.cjs
 ```
 
 - [예약·취소 검증](tests/regression.cjs)에서 편도와 왕복, 차량, 반려동물, 결제 오류, 취소 제한 등 49개 시나리오를 통과했습니다.
+- [단계 이동 검증](tests/flow.cjs)에서 당일 왕복 제한, 다음 날 조회, 객실 선택, 결제 동의, 취소 화면의 뒤로가기와 중복 취소 방지를 확인했습니다.
 - [선적 검증](tests/transport.cjs)에서 차량 2대, 화물차, 바이크, 탁송, 자전거의 입력란과 모의 요금, 뒤로가기와 유형 전환을 확인했습니다.
 - [화면 검증](tests/responsive.cjs)에서 320×640, 390×844, 768×1024, 1366×768 크기로 58개 화면 상태와 55회 조작을 확인했습니다. `FERRY_QA_METRICS=1`을 지정하면 모바일 버튼 위치를 출력합니다.
 - 브라우저 자동화로 측정한 결과입니다. 실제 여객선 고객 대상의 사용자 조사, iOS·Android 실물 기기 시험, 선사 운영 시스템 연동은 별도 검증이 필요합니다.

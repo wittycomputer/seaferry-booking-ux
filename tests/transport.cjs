@@ -31,16 +31,16 @@ const site=process.env.FERRY_DEMO_INDEX||pathToFileURL(join(__dirname,"..","dist
    assert.equal(p.url(),site);
   };
   await p.goto(site);
-  await hidden("bikes","vehicleCount");
-  await act("service","car");await hidden("bikes");
+  await hidden("vehicleCount");await val("bikes",0);
+  await act("service","car");await val("bikes",0);
   await form("adult",2);await form("vehicle","suv");await form("vehicleCount",2);
   await sail();await checkCars("suv","suv");await total(308800);
-  await back();await val("vehicle","suv");await val("vehicleCount",2);await hidden("bikes");
+  await back();await val("vehicle","suv");await val("vehicleCount",2);await val("bikes",0);
   await act("search");await checkCars("suv","suv");await total(308800);
   await back();await form("adult",1);
   console.log("PASS two SUVs, fare and mobile Back with re-entry");
 
-  await act("purpose","cargo");await hidden("bikes");
+  await act("purpose","cargo");await val("bikes",0);
   await val("vehicle","freight");await val("vehicleCount",1);
   assert.deepEqual((await field("vehicle").locator("option").evaluateAll(nodes=>nodes.map(n=>n.value))).sort(),["freight","truck"]);
   await form("vehicleModel",2);await form("vehicleLoad","loaded");
@@ -50,7 +50,7 @@ const site=process.env.FERRY_DEMO_INDEX||pathToFileURL(join(__dirname,"..","dist
   await back();await val("vehicleModel",2);await val("vehicleLoad","loaded");
   console.log("PASS freight tonnage and load");
 
-  await act("service","motor");await hidden("bikes","vehicleLoad");
+  await act("service","motor");await val("bikes",0);await hidden("vehicleLoad");
   await val("vehicleCount",1);await form("vehicleModel",2);
   await sail();await checkCars("bike");await total(72400);
   assert.equal(await leg("model").inputValue(),"2");
@@ -69,7 +69,7 @@ const site=process.env.FERRY_DEMO_INDEX||pathToFileURL(join(__dirname,"..","dist
   await form("bikes",2);await sail();await checkCars();await total(41400);
   assert.equal(await leg("bikes").inputValue(),"2");
   await back();await val("bikes",2);
-  await act("purpose","normal");await hidden("bikes","vehicleCount");
+  await act("purpose","normal");await val("vehicle","suv");await val("vehicleCount",2);await act("service","normal");await hidden("vehicleCount");await val("bikes",0);
   await sail();await checkCars();await total(35400);await back();
   console.log("PASS bicycle-only fare and clean switch to passenger-only");
 
@@ -77,7 +77,7 @@ const site=process.env.FERRY_DEMO_INDEX||pathToFileURL(join(__dirname,"..","dist
   await act("purpose","cargo");
   for(const service of ["cargo","bicycle","motor","delivery"]){
    await act("service",service);
-   assert.equal(await field("bikes").count(),service==="bicycle"?1:0,service);
+   assert.equal(await field("bikes").count(),service==="delivery"?0:1,service);
    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"overflow at 320px for "+service);
   }
   assert.deepEqual(errors,[]);
