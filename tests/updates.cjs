@@ -1,0 +1,42 @@
+"use strict";
+const {chromium}=require("playwright");
+const {pathToFileURL}=require("node:url");
+const {join}=require("node:path");
+const assert=require("node:assert/strict");
+const site=process.env.FERRY_DEMO_INDEX||pathToFileURL(join(__dirname,"..","dist","index.html")).href;
+(async()=>{
+ const b=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH||undefined});
+ try{
+ const p=await b.newPage({viewport:{width:390,height:844},locale:"ko-KR",isMobile:true,hasTouch:true,reducedMotion:"reduce"});
+ const errors=[];p.on("pageerror",e=>errors.push(e.message));p.setDefaultTimeout(6500);
+ await p.goto(site);
+ const q=sel=>p.locator(sel).first(),act=(a,v)=>q('[data-act="'+a+'"]'+(v?'[data-value="'+v+'"]':'')).click();
+ const form=(k,n)=>q('[data-form="'+k+'"]').selectOption(String(n));
+ const scenario=async v=>{await act("tab","cases");await act("case",v)};
+ const pay=async()=>{await q("[data-check=agreeAll]").check();await act("pay");await q('[data-act="to-cancel"]').waitFor()};
+ await scenario("five");
+ assert.match(await q(".allocation").innerText(),/배정 5 \/ 5명/);
+ await act("drop-room","O:bed");assert.match(await q(".allocation").innerText(),/남은 1명/);
+ await act("room","O:bed");assert.match(await q(".allocation").innerText(),/배정 5 \/ 5명/);
+ assert.match(await q(".allocation .room-map").innerText(),/7층/);
+ await scenario("sm-cargo");
+ assert.equal(await p.locator('[data-act=sailing]').count(),0);
+ assert.match(await q("#leg-O").innerText(),/자동화물/);
+ await q('.journey-dock [data-go=condition]').click();await q('[data-form=vehicleModel]').waitFor();
+ await scenario("pet-round");
+ assert.match(await q(".leg-grid").innerText(),/펫 스탠다드.*1세트/);
+ assert.match(await q(".leg-grid").innerText(),/반려동물 미동반/);
+ await act("review");await pay();await act("select-leg","R");await act("preview-cancel");await act("confirm-cancel");
+ assert.match(await q(".layout section").innerText(),/반려동물 1마리/);
+ const code=(await q(".layout section h2").innerText()).split(" ").at(-1);await act("hide");
+ await q('[data-lookup="code"]').fill(code);await act("lookup");await q('[data-act="to-cancel"]').waitFor();
+ await scenario("bicycle");await form("racks",1);assert.match(await q(".cycle-bill").innerText(),/5,000원/);
+ await form("bikes",0);await form("scooter",1);await act("search");await act("sailing","O:0");
+ assert.match(await q(".dock-total").innerText(),/38,400원/);await act("review");await pay();
+ await scenario("bicycle");await form("bikes",0);await form("eBikes",1);await form("racks",1);await form("trailers",1);
+ await act("search");await act("sailing","O:0");assert.match(await q(".dock-total").innerText(),/45,400원/);
+ await act("review");await pay();assert.match(await q(".layout section").innerText(),/전기자전거/);
+ assert.deepEqual(errors,[]);
+ console.log("PASS five travellers, deck link, freight block, pets per sailing, one-leg refund, lookup and cycle fees");
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

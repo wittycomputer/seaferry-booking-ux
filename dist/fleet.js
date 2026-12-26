@@ -14,7 +14,7 @@
     room("familyBed", "패밀리 B · 침대", 294000, 4, "실", "4인 가족용 침대 객실")
   ];
   const petBeds = count => room("petBed", "펫 스탠다드 다인침대실", 136000, 2, "세트",
-    "10kg 미만 · " + count + "인 공용실 · 침대 2칸씩 판매", {pet:true, maxKg:10, strictKg:true});
+    "10kg 미만 · " + count + "인 공용실 · 1인도 침대 2자리 1세트 구매", {pet:true, maxKg:10, strictKg:true});
   const petSuite = (fee, note) => room("petSuite", "펫 스위트룸", fee, 4, "실", note, {pet:true});
 
   globalThis.Fleet = {
@@ -40,7 +40,7 @@
         room("suiteTwin", "스위트룸 · 트윈", 274600, 2, "실", "싱글 침대 두 개가 있는 2인실"),
         ...family(), accessible(), vip(),
         room("petEco", "펫코노미", 35400, 1, "인", "공용 펫룸 · 4kg 미만 소형견 1마리당 보호자 1명",
-          {pet:true, maxKg:4, strictKg:true}),
+          {pet:true, maxKg:4, strictKg:true, dogOnly:true}),
         petBeds(8),
         petSuite(294000, "4인 독립 객실 · 침대 2인과 온돌 2인 · 전용 화장실")
       ]
@@ -56,7 +56,7 @@
         ...family(), vip(),
         room("panorama", "파노라마 이코노미", 35400, 1, "인", "단체 전용 · 단체 예약 문의", {exclusive:true}),
         room("petChair", "펫 의자석 · 우등", 136000, 2, "세트", "10kg 이하 중소형견 · 2인 1세트",
-          {pet:true, maxKg:10, strictKg:false}),
+          {pet:true, maxKg:10, strictKg:false, dogOnly:true}),
         room("petSuite", "펫 스위트룸", 274600, 2, "실", "반려견과 머무는 2인 독립 객실", {pet:true}),
         room("petMbti", "펫 스위트 MBTI", 285600, 2, "실", "2인 테마 객실 · ISTJ, ENFP, INTJ, ESFJ", {pet:true}),
         room("petVip", "펫 스위트 VIP", 549600, 2, "실", "2인실 · 펫 유모차와 드라이룸 이용", {pet:true})
@@ -72,8 +72,8 @@
         room("familyFour", "패밀리석 · 4인", 205600, 4, "세트", "테이블을 사이에 둔 4인석"),
         room("familySix", "패밀리석 · 6인", 305400, 6, "세트", "테이블을 사이에 둔 6인석"),
         room("petBusiness", "펫 비즈니스석", 70500, 1, "인", "인원에 따라 자동 배정 · 케이지 안에서 이동", {pet:true}),
-        room("petPremiumSmall", "펫 프리미엄 · 2~3인", 181500, 3, "세트", "창가 테이블석 · 케이지 안에서 이동", {pet:true}),
-        room("petPremiumLarge", "펫 프리미엄 · 4~6인", 363000, 6, "세트", "창가 테이블석 · 케이지 안에서 이동", {pet:true})
+        room("petPremiumSmall", "펫 프리미엄 · 2~3인", 181500, 3, "세트", "창가 테이블석 · 케이지 안에서 이동", {pet:true,minPeople:2}),
+        room("petPremiumLarge", "펫 프리미엄 · 4~6인", 363000, 6, "세트", "창가 테이블석 · 케이지 안에서 이동", {pet:true,minPeople:4})
       ]
     }
   };

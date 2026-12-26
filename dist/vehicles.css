@@ -13,6 +13,16 @@
 .vh-grid>:only-child{grid-column:1/-1}
 .vh-slots .tag{background:#e0efef;color:#1c5156}
 .vh-slots .tag.bad{background:#ffebea;color:#953342}
+.vh-slots .tag.check{background:#fff1d1;color:#804800}
+.vh-capacity{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.inventory .vh-capacity{margin:10px 0 14px}
+.vh-capacity .vh-slots .tag{max-width:100%;white-space:normal;line-height:1.5}
+.vh-info{background:#e5f2f2;border-radius:9px;padding:10px 12px;line-height:1.65}
+.vh-info strong{color:var(--accent-dark)}
+.vh-car .field{min-width:0}
+.vh-car .field select{max-width:100%;text-overflow:ellipsis}
+.vh-car .vh-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,166px),1fr))}
+.vh-row [data-vehicle-act=walk]{white-space:normal}
 .vh-results{overflow-y:auto;max-height:215px;padding:6px}
 .vh-wrap details{padding-block:3px;min-width:0}
 .vh-wrap summary{cursor:pointer;color:var(--accent-dark);font-weight:700;padding:10px 0;min-height:44px}

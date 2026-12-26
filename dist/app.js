@@ -11,7 +11,7 @@ const storageKey="ferry-demo-bookings-v1";
 let records={};
 try{records=JSON.parse(localStorage.getItem(storageKey)||"{}");}catch{}
 const persist=()=>{try{localStorage.setItem(storageKey,JSON.stringify(records));}catch{}};
-const S={filters:{},tab:"book",step:0,form:M.initial(),chosen:{},preset:"",notice:"",extra:0,resolved:false,payPending:false,id:null,lookup:{provider:"ksea",method:"guest",code:""},selected:[],preview:false};
+const S={filters:{},tab:"book",step:0,form:M.initial(),chosen:{},preset:"",notice:"",extra:0,resolved:false,payPending:false,id:null,lookup:{provider:"auto",method:"guest",code:""},selected:[],preview:false};
 const goodNotice=s=>s?'<div class="notice" role="status">'+esc(s)+'</div>':"";
 const badNotice=s=>s?'<div class="notice error" role="alert">'+esc(s)+'</div>':"";
 const button=(label, action, value="",variant="")=>'<button type="button" class="btn '+variant+'" data-act="'+action+'" data-value="'+esc(value)+'">'+esc(label)+'</button>';
@@ -52,28 +52,52 @@ const tourButton=(ship,room="",label="3D 둘러보기")=>'<button type="button" 
 const counts=(max,unit,start=0)=>Array.from({length:max+1-start},(_,i)=>[i+start,(i+start)+unit]);
 const choices=(act,name,values,active)=>'<div class="choices" role="group" aria-label="'+name+'">'+Object.entries(values).map(([id,label])=>'<button type="button" class="choice" data-act="'+act+'" data-value="'+id+'" aria-pressed="'+(id===active)+'" data-active="'+(id===active)+'">'+label+'</button>').join("")+'</div>';
 const services={normal:{normal:"여객만",car:"여객과 차량"},cargo:{cargo:"화물차",bicycle:"자전거",motor:"바이크",delivery:"내 차만 보내기"},discount:{blood:"헌혈",student:"수험생",partner:"제휴업체"},pet:{pet:"반려동물"}};
-const vehicles={none:"없음",compact:"경차",standard:"승용차",suv:"SUV · 승합",ev:"전기차",truck:"1톤 화물차",bike:"바이크",freight:"화물차"};
+const vehicles={none:"없음",compact:"경차",standard:"승용차",suv:"SUV · 승합",ev:"전기차",camper:"캠핑카",truck:"1톤 · 1.2톤",bike:"바이크",freight:"자동화물"};
 const newService=(s,v)=>{
  s.service=v;s.proof=false;
  s.vehicle=({car:"standard",motor:"bike",cargo:"freight",delivery:"standard"})[v]||"none";
  Object.assign(s,{vehicleCount:1,vehicleModel:0,vehicleLoad:"empty",handoff:"terminal",carsByLeg:{}});
- s.pets=Number(v==="pet");s.bikes=Number(v==="bicycle");s.fare={};
+ s.pets=Number(v==="pet");s.returnPets="";s.bikes=Number(v==="bicycle");s.fare={};
+ Object.assign(s,{eBikes:0,scooter:0,trailers:0,racks:0});
+ if(s.checkout)s.checkout.agreePet=false;
 };
+const bikeUnits=s=>s.bikes+s.eBikes+s.trailers+s.scooter;
+const petTotal=s=>M.petCount(s,"O")+M.petCount(s,"R");
+const petText=s=>s.trip==="round"?"가는 편 "+s.pets+"마리 · 오는 편 "+M.petCount(s,"R")+"마리":s.pets+"마리";
+function bikeFields(s){
+ const extras=select("bikes","일반 자전거",counts(10,"대"),s.bikes)+select("eBikes","전기자전거",counts(10,"대"),s.eBikes)+
+  select("racks","캐리어 추가",counts(s.bikes+s.eBikes,"개"),s.racks)+select("trailers","트레일러 장착 자전거",counts(10,"대"),s.trailers)+
+  select("scooter","전동킥보드",counts(10,"대"),s.scooter);
+ return '<div class="fields transport-fields bikes-entry">'+extras+'</div>'+
+  (bikeUnits(s)?Vehicles.cycleBill({...s,carrier:s.racks}):"")+
+  '<p class="mini">캐리어는 자전거 한 대당 한 개까지 추가할 수 있습니다. 트레일러 장착 자전거는 별도 항목에만 입력하세요.</p>';
+}
+function petInputs(s){
+ const rt=s.trip==="round";
+ const weights=[...Array.from({length:60},(_,i)=>i+1),0.5,3.9,4.1,9.9,10.1].sort((a,b)=>a-b).map(x=>[x,x+"kg"]);
+ return '<div class="fields pet-entry">'+select("pets",rt?"가는 편 반려동물":"반려동물",counts(6,"마리"),s.pets)+
+  (rt?select("returnPets","오는 편 반려동물",[["","가는 편과 동일"],...counts(6,"마리")],s.returnPets):"")+
+  (petTotal(s)?select("petType","동반 동물",[["dog","반려견"],["cat","반려묘"],["other","기타 · 선사 문의"]],s.petType)+select("kg","가장 무거운 동물",weights,s.kg):"")+'</div>'+
+  (petTotal(s)?'<div class="notice">체험판은 성인 보호자 1명과 펫 객실·세트·좌석 1개당 1마리로 배정합니다. 여러 마리를 동반하면 선사에 실제 조건을 확인하세요. '+official("p201&tab=pet","케이지와 펫 객실 기준")+'</div>':"");
+}
 function transportFields(s,optional=false){
  const kind=s.service;
  const fields=body=>'<div class="fields transport-fields">'+body+'</div>';
- if(!optional&&kind==="bicycle")return fields(select("bikes","자전거 대수",counts(10,"대",1),s.bikes));
+ if(!optional&&kind==="bicycle")return bikeFields(s);
  if(!optional&&!["car","cargo","motor","delivery"].includes(kind))return "";
  const quantity=label=>select("vehicleCount",label,counts(50,"대",1),s.vehicleCount);
  const models=label=>select("vehicleModel",label,Vehicles.modelsFor(s.vehicle).map(([id,name])=>[id,name.replace(/^바이크 /,"")]),s.vehicleModel);
  if(kind==="motor")return fields(models("바이크 배기량")+quantity("바이크 대수"));
  if(kind==="cargo")return fields(
-   select("vehicle","화물차 구분",[["truck","1톤"],["freight","2.5톤 이상·특장"]],s.vehicle)+quantity("화물차 대수")+
+   select("vehicle","화물차 구분",[["truck","1톤 · 1.2톤"],["freight","자동화물 · 2.5톤 이상"]],s.vehicle)+quantity("화물차 대수")+
    models("톤수·차량명")+select("vehicleLoad","적재 상태",Vehicles.loads,s.vehicleLoad));
  const delivery=kind==="delivery";
- const options=Object.entries(vehicles).filter(([key])=>!delivery||!["none","truck","freight"].includes(key));
- return fields(select("vehicle",delivery?"탁송 차종":optional?"동반 차량":"차량 종류",options,s.vehicle)+
+ const options=Object.entries(vehicles).filter(([key])=>!delivery||!["none","truck","freight","camper"].includes(key));
+ return fields(select("vehicle",delivery?"탁송 차종":optional?"동반 차량 · 선택":"차량 종류 · 필수",options,s.vehicle)+
    (s.vehicle!=="none"?quantity(delivery?"탁송 대수":"차량 대수"):"")+
+   (s.vehicle==="camper"?models("제작 구분 · 길이"):"")+
+   (s.vehicle==="bike"?models("배기량 · 차륜"):"")+
+   (["truck","freight"].includes(s.vehicle)?models("톤수·차량명")+select("vehicleLoad","적재 상태",Vehicles.loads,s.vehicleLoad):"")+
    (delivery?select("handoff","탁송 방법",Vehicles.handoffs,s.handoff):""));
 }
 function servicePanel(s){
@@ -82,13 +106,14 @@ function servicePanel(s){
  const info={
   blood:"승선일 기준 최근 3개월 내 헌혈 증빙이 필요합니다. 이코노미·다인침대 최대 4인, 평일 30%·주말 20% 예시입니다. 연휴·특송 기간 등은 공식 제외일을 확인하세요.",
   student:"2026.11.20~12.31 목포 ↔ 제주 이코노미에 한해 수험생과 동반 1인까지 50%를 적용합니다. 수험표가 필요합니다.",
-  partner:"제휴 기관과 행사 운영 여부를 공식 안내에서 확인하세요. 예시에서는 할인 전 운임을 표시합니다.",
-  cargo:"항차를 고른 뒤 차량별로 톤수와 적재 상태를 변경할 수 있습니다.",
-  delivery:"승객 없이 차만 보내는 탁송 견적 예시입니다. 실제 인수·인계는 탁송업체와 진행합니다.",
+  partner:"본인 소속을 확인할 수 있는 증빙 원본을 지참하세요. 사진·사본은 인정되지 않습니다. 제휴 B는 스탠다드와 이코노미, 그 외는 이코노미 기준입니다. 제휴 요금은 할인 전 예시로 표시합니다.",
+  cargo:"화물차는 톤수와 적재 상태를 선택하세요. 짐이 있으면 24시간 이내 공인 계근표가 필요합니다. 1톤 객실 업그레이드는 별도 행사입니다.",
+  delivery:s.handoff==="door"?"제휴 운송사가 자택에서 차량을 인수하는 탁송입니다. 실제 접수 가능 지역과 요금은 별도로 확인하세요.":"승객 없이 출발항에서 차를 맡기고 도착항에서 받습니다. 사전에 하역사와 인계 시간을 정하세요.",
   motor:"항차별로 바이크 선적 공간을 확인합니다. 일반 승용차와 요금이 다릅니다.",
-  bicycle:"캐리어와 전동킥보드는 항차를 고른 뒤 추가할 수 있습니다."
+  bicycle:s.trip==="round"?"항차를 선택한 뒤 가는 편과 오는 편의 수량을 따로 바꿀 수 있습니다.":"품목별 수량을 입력하세요. 캐리어만 추가할 때 자전거 대수는 그대로 두세요."
  };
- if(info[s.service])html+='<div class="notice">'+info[s.service]+' '+(s.service==="delivery"?external("https://www.seaferry.co.kr/counter.php","탁송 접수처"):official("p201","공식 예약 안내"))+'</div>';
+ if(info[s.service])html+='<div class="notice">'+info[s.service]+' '+(s.service==="delivery"?(s.handoff==="door"?external("https://www.seaferry.co.kr/counter.php","탁송 접수처"):official("p403","항구 인계 절차")):official("p201","공식 예약 안내"))+'</div>';
+ if(s.service==="car")html+='<p class="mini">항차 선택 후 차량별로 모델과 규격을 바꿀 수 있습니다. 차량이 없으면 ‘여객만’을 선택하세요.</p>';
  if(s.service==="partner")html+=select("partner","제휴 구분",["A","B","C","D","E"].map((a,i)=>[a,a+" · "+["관세청 등","한국전력공사 등","코레일 등","4·3 희생자 유가족 등","전남 사랑애 서포터즈"][i]]),s.partner);
  if(s.purpose==="discount")html+='<label class="line-select"><input type="checkbox" data-form="proof" '+(s.proof?"checked":"")+'>대상과 증빙 조건을 확인했습니다.</label>';
  return html;
@@ -99,17 +124,15 @@ function extras(s){
  const custom=fares.filter(x=>s.fare[x.key]&&s.fare[x.key]!== (x.type==="adult"?"standard":x.type)).length;
  const extraCar=s.purpose==="pet"||s.purpose==="discount"||s.service==="bicycle";
  const extraBikes=s.service!=="bicycle";
- const petFields='<div class="fields">'+select("pets","반려동물",counts(6,"마리",s.purpose==="pet"?1:0),s.pets)+
-  (s.pets?select("petType","동반 동물",[["dog","반려견"],["cat","반려묘"],["other","기타 · 선사 문의"]],s.petType)+select("kg","가장 무거운 동물",counts(60,"kg",1),s.kg):"")+'</div>'+
-  (s.pets?'<div class="notice">케이지를 준비하고 펫 전용 객실을 선택해 주세요. '+official("p201&tab=pet","펫 여권·전용 케이지 안내")+'</div>':"");
- const hasExtra=(extraCar&&s.vehicle!=="none")||(extraBikes&&s.bikes)||(s.purpose!=="pet"&&s.pets);
+ const petFields=petInputs(s);
+ const hasExtra=(extraCar&&s.vehicle!=="none")||(extraBikes&&bikeUnits(s))||(s.purpose!=="pet"&&petTotal(s));
  const extrasTitle=s.purpose==="pet"?"동반 차량 · 추가 선적":extraCar?"반려동물 · 동반 차량 · 추가 선적":"반려동물 · 추가 선적";
  return '<div class="fields three">'+num("adult","성인")+num("child","소아")+num("infant","유아")+'</div>'+
  '<details class="fold" id="fare-options"><summary>승객별 표종·할인'+(custom?" · "+custom+"명 적용":"")+'</summary><p class="mini">유아는 12개월 미만입니다. 소아무임은 소아에서 고르세요. 할인율은 체험용이며 이코노미 기준으로 계산합니다. 객실 단위 요금에 개인 할인은 적용되지 않습니다.</p><div class="fields">'+fares.map(p=>select("fare:"+p.key,p.label,Object.entries(M.tickets).filter(([id])=>id!=="infant"&&(["child","twelve","free"].includes(id)===(p.type==="child"))).map(([id,[name]])=>[id,name]),p.fare)).join("")+'</div></details>'+
  (s.purpose==="pet"?petFields:"")+
  '<details class="fold" id="extras-'+s.service+'"'+(hasExtra?' open':'')+'><summary>'+extrasTitle+(hasExtra?" · 선택됨":"")+'</summary>'+
  (s.purpose==="pet"?"":petFields)+(extraCar?transportFields(s,true):"")+
- (extraBikes?select("bikes","추가 자전거 대수",counts(10,"대"),s.bikes):"")+'</details>';
+ (extraBikes?bikeFields(s):"")+'</details>';
 }
 function vesselPreview(ship){
  const ref=ship==="sm"?"eco":"suite";
@@ -130,16 +153,45 @@ function plan(s){
 
  extras(s)+
  '<section class="preview-list"><div class="row"><h3>객실·편의시설 둘러보기</h3><span class="chip">3D</span></div><p class="mini">배를 누르면 선박 전체가 열립니다. 객실은 항차를 고른 뒤 선택하세요.</p><div class="vessel-grid">'+shipIds.map(vesselPreview).join("")+'</div></section>'+
- badNotice(S.notice)+'<div class="official-row">'+official("p701","월간 운항표 ↗")+'</div>';
+ badNotice(S.notice)+'<div class="official-row">'+official("p701","월간 운항표")+'</div>';
+}
+function preBoarding(t,paid=true){
+ const lead=t.from+" 출발 · "+t.ship+"　";
+ const tip=!paid?"가상계좌 입금 대기 중입니다. 모의 입금을 확인하면 선적 안내가 표시됩니다.":
+  (t.from==="목포"&&t.vessel==="q1"?"자전거 승선권을 미리 구매했다면 영수증을 준비해 선적 장소로 이동하세요. 현장 구매는 매표실에서 결제하고 영수증을 받으세요.":
+   t.from==="목포"&&t.vessel==="q2"?"모바일 승선권과 신분증을 준비하세요. 승선권을 받지 못한 경우 먼저 매표실에서 발권하세요.":
+   "실제 여행 전 선적 장소와 마감 시각, 결제 내역을 선사에 확인하세요.");
+ return '<p class="mini">'+esc(lead+tip)+' '+official("p407","출발항별 안내")+'</p>';
+}
+function proofGuide(s,trips){
+ if(s.purpose!=="discount")return "";
+ const detail={blood:"최근 3개월 이내 본인 헌혈증서 또는 레드커넥트 증빙과 신분증을 챙기세요. 최대 4인까지 적용하는 예시입니다.",student:"수험표와 신분증을 준비하세요. 수험생을 포함해 최대 2명까지 적용하는 예시입니다.",partner:"제휴 "+s.partner+" 그룹의 사원증 등 소속 증빙 원본과 신분증을 준비하세요. 제휴 할인액은 모의 합계에서 차감하지 않습니다."}[s.service];
+ const excluded=trips.some(t=>Vehicles.init(s,t).cars.some(c=>["truck","bike"].includes(c.kind)));
+ return '<div class="notice"><strong>승선 전 준비물</strong><br>'+detail+
+  (excluded&&["blood","partner"].includes(s.service)?" 1톤 차량과 바이크의 선적료에는 행사가 적용되지 않습니다.":"")+
+  ' 연휴와 특별 수송 기간 등 제외일은 '+official("p201","공식 행사 조건")+'을 확인하세요.</div>';
+}
+function sailingSummary(s,trips){
+ if(s.trip!=="round")return "";
+ return '<div class="leg-grid">'+bookLegs().map(k=>{
+  const t=trips.find(item=>item.leg===k);
+  const pet=M.petCount(s,k);
+  let label=legName(k)+(t?" · "+t.ship:" · 항차 미선택");
+  const parts=t?[t.from+" → "+t.to+"　"+t.time+" 출항"]:["선박을 고르면 잔여량이 표시됩니다."];
+  if(petTotal(s))parts.push(pet?"반려동물 "+pet+"마리":"반려동물 미동반");
+  if(t&&M.heads(s))parts.push(M.roomLabel(s,t)||"객실 선택 필요");
+  if(t)parts.push("선적　"+Vehicles.summary(s,t));
+  return '<button type="button" data-go="leg-'+k+'"><strong>'+esc(label)+'</strong><span>'+parts.map(esc).join('</span><span>')+'</span></button>';
+ }).join("")+'</div>';
 }
 function bookAside(){
- const s=S.form,trips=chosen();
+ const s=S.form,trips=S.step?chosen():[];
  return '<aside class="aside card"><h2>나의 여정</h2>'+kv("항로",direction(s))+kv("가는 날",esc(s.out))+(s.trip==="round"?kv("오는 날",esc(s.back)):"")+kv("여정",s.trip==="round"?"왕복":"편도")+kv("예약",services[s.purpose][s.service]||"여객")+
  (s.service==="delivery"?"":kv("승객","성인 "+s.adult+" · 소아 "+s.child+" · 유아 "+s.infant))+
- (s.pets?kv("반려동물",s.pets+"마리"):"")+
+ (!trips.length&&petTotal(s)?kv("반려동물",petText(s)):"")+
  (!trips.length&&s.vehicle!=="none"?kv("차량·선적",vehicles[s.vehicle]+" "+s.vehicleCount+"대"):"")+
- (!trips.length&&s.bikes?kv("자전거",s.bikes+"대"):"")+
- trips.map(t=>kv(legName(t.leg),t.ship+"<br>"+esc(t.day)+" "+t.time)+(M.heads(s)?kv("객실",M.roomLabel(s,t)||"선택 필요"):"")+kv("차량·선적",esc(Vehicles.summary(s,t)||"없음"))).join("")+
+ (!trips.length&&bikeUnits(s)?kv("자전거·킥보드",bikeUnits(s)+"대"+(s.racks?" · 캐리어 "+s.racks+"개":"")):"")+
+ trips.map(t=>kv(legName(t.leg),t.ship+"<br>"+esc(t.day)+" "+t.time)+(M.heads(s)?kv("객실",M.roomLabel(s,t)||"선택 필요"):"")+(M.petCount(s,t)?kv("동반 동물",M.petCount(s,t)+"마리"):"")+kv("차량·선적",esc(Vehicles.summary(s,t)||"없음"))).join("")+
  (trips.length?total(M.sum(M.lines(s,trips,S.extra))):'<p class="mini qs">항차와 객실을 선택하면 예상 금액을 볼 수 있습니다.</p>')+
  '<details class="fold"><summary>공식 안내 바로가기</summary><div class="guide">'+[["p201","예약 유형"],["p101","운임표"],["p702","오늘의 운항"],["p703","주간 일정"],["p401","승선 절차"],["p402","차량 선적"],["p403","탁송"],["p404","교통약자"],["p405","반려동물"],["p406","바이크"],["p407","자전거"],["p902","예약 조회·취소"]].map(([c,n])=>official(c,n)).join("")+'</div></details></aside>';
 }
@@ -147,18 +199,19 @@ function cabinPanel(s,t){
  const a=M.rooms(s,t),list=Fleet[t.vessel].rooms;
  const rem=RoomPicker.remaining(s,t),filter=S.filters[t.leg]||"all";
  const available=!!S.filters["available"+t.leg],low=!!S.filters["price"+t.leg];
- const cards=list.filter(r=>(filter==="all"||r.pet===(filter==="pet"))&&(!available||!M.restriction(s,t,r)));
+ const limitReason=r=>M.restriction(s,t,r)||(rem>0&&rem<r.minPeople?r.minPeople+"명부터 선택":"");
+ const cards=list.filter(r=>(filter==="all"||r.pet===(filter==="pet"))&&(!available||!limitReason(r)));
  if(low)cards.sort((x,y)=>M.price(s,t,x)-M.price(s,t,y));
  const toggle=(key,text,on)=>'<button class="quick-filter" type="button" data-act="'+key+'" data-value="'+t.leg+'" aria-pressed="'+on+'">'+text+'</button>';
  return '<div class="cabin-panel" id="cabins-'+t.leg+'"><div class="row"><h3>'+legName(t.leg)+' 객실·좌석</h3>'+tourButton(t.vessel,"","선내 3D")+'</div>'+
  '<p class="mini selected-ship">'+esc(t.ship)+' · '+t.time+' 출항'+(t.time==="01:00"?' · 새벽 출항 유의':'')+'</p>'+
- (s.vehicle!=="none"||s.bikes?'<button type="button" class="to-vehicle" data-go="vehicle-'+t.leg+'">'+esc(Vehicles.summary(s,t))+' · 선적 정보 확인</button>':"")+
+ (s.vehicle!=="none"||bikeUnits(s)?'<button type="button" class="to-vehicle" data-go="vehicle-'+t.leg+'">'+esc(Vehicles.summary(s,t))+' · 선적 정보 확인</button>':"")+
  RoomPicker.proposals(s,t,a)+RoomPicker.panel(s,t,a)+
   choices("filter-"+t.leg,"객실 필터",{all:"전체보기",pet:"펫 동반",plain:"펫 미동반"},filter)+
  '<div class="room-order">'+toggle("available","선택 가능만",available)+toggle("price","낮은 표시가순",low)+'<span class="mini" aria-live="polite">'+cards.length+'종</span></div>'+
  (cards.length?"":'<div class="notice">조건에 맞는 객실이 없습니다. 전체보기로 바꾸거나 필터를 해제하세요.</div>')+
  '<div class="rooms">'+cards.map(r=>{
-   const key=t.leg+":"+r.id,restr=M.restriction(s,t,r),selected=a.some(x=>x.id===r.id),stock=M.stock(t,r);
+   const key=t.leg+":"+r.id,restr=limitReason(r),selected=a.some(x=>x.id===r.id),stock=M.stock(t,r);
    const invalid=!!restr||selected;
    const addOne=!invalid&&rem>r.cap?button("+ 1"+(r.unit==="인"?"명":r.unit),"add-unit",key,"small add-unit"):"";
    const term=rem>0?"추가":a.length>1?"전체 교체":"선택";
@@ -171,9 +224,12 @@ function legPanel(s,leg){
  optionsFor(leg).map(t=>{
   const unavailable=M.availability(s,t)||(S.preset==="stock"&&S.resolved&&leg==="O"&&t.index===0?"좌석 변동으로 매진":"");
   const on=sel?.index===t.index;
+  const pets=M.petCount(s,t);
+  const petFit=pets?Fleet[t.vessel].rooms.filter(r=>r.pet&&!M.restriction(s,t,r)).map(r=>r.name.replace("펫 스탠다드 다인침대실","펫 스탠다드")).join(" · "):"";
   return '<div class="sailing '+(on?"selected":"")+'"><div><h3>'+t.time+' – '+t.arrival+' · '+t.ship+'</h3><div class="mini">'+t.from+' → '+t.to+(s.service==="delivery"?"":" · 일반 "+won(t.base)+"부터")+'</div><div class="numbers"><span class="tag '+(t.seats?"":"bad")+'">'+(t.seats?"여객 "+t.seats+"석":"여객석 매진")+'</span><span class="tag '+(t.cars?"":"bad")+'">'+(t.cars?"선적 "+t.cars+"대":"차량 만석")+'</span></div></div>'+
   (unavailable?'<span class="mini">'+esc(unavailable)+'</span>':button(on?"선택됨":"선택","sailing",leg+":"+t.index,on?"primary":""))+
-  '<details class="inventory" id="stock-'+leg+t.index+'"><summary>객실·차량 잔여 보기</summary>'+Fleet[t.vessel].rooms.map(r=>kv(r.name,r.exclusive?"단체 문의":M.stock(t,r)+(r.unit==="인"?"석":r.unit))).join("")+kv("차량 선적 합계",t.cars+"대")+tourButton(t.vessel)+'</details></div>';
+  (pets?'<div class="sail-extra">반려동물 '+pets+'마리 · '+s.kg+'kg 기준 '+(petFit?'동반 가능 객실　'+esc(petFit):'별도 확인 필요')+'</div>':"")+
+  '<details class="inventory" id="stock-'+leg+t.index+'"><summary>객실·차량 잔여 보기</summary>'+Fleet[t.vessel].rooms.map(r=>kv(r.name,r.exclusive?"단체 문의":M.stock(t,r)+(r.unit==="인"?"석":r.unit))).join("")+kv("차량 선적 합계",t.cars+"대")+Vehicles.inventory(t)+tourButton(t.vessel)+'</details></div>';
  }).join("")+
  (sel?(sel.time==="01:00"?'<div class="notice warn">새벽 1시 출항입니다. 전날 밤 탑승 준비가 필요한지 확인하세요.</div>':"")+(s.service!=="delivery"?cabinPanel(s,sel):"")+'<div id="vehicle-'+leg+'">'+Vehicles.render(s,sel)+'</div>':"")+'</section>';
 }
@@ -186,6 +242,7 @@ function jump(id,text,cls=""){
 }
 function journeyDock(s,trips){
  const legs=bookLegs(),missing=legs.find(k=>!trips.some(t=>t.leg===k));
+ const noMatch=S.step===1&&legs.some(k=>optionsFor(k).every(t=>M.availability(s,t)));
  let meta=(s.trip==="round"?"왕복":"편도")+" · "+(s.service==="delivery"?"차량 탁송":"승객 "+(s.adult+s.child+s.infant)+"명");
  let headline=direction(s),control,previous="";
  if(!S.step){
@@ -196,10 +253,13 @@ function journeyDock(s,trips){
       headline=won(M.sum(M.lines(s,trips,S.extra)));
    }
    if(S.step===1){
-     control=missing?jump("leg-"+missing,legName(missing)+" 선택","primary"):button("요금 확인","review","","primary");
-     if(legs.length===2&&trips.length){
+     if(noMatch){
+       control=jump("condition","여정 수정","primary");
+       meta="선적·승선 조건 확인";headline="조건을 바꿔 주세요";
+     }else control=missing?jump("leg-"+missing,legName(missing)+" 선택","primary"):button("요금 확인","review","","primary");
+     if(!noMatch&&legs.length===2&&trips.length){
        previous='<div class="dock-legs">'+trips.map(t=>jump("leg-"+t.leg,legName(t.leg),"small")).join("")+'</div>';
-     }else previous=jump("condition","여정 수정","small");
+     }else if(!noMatch)previous=jump("condition","여정 수정","small");
    }else{
      control=jump("payment","결제 수단 보기","primary");
    }
@@ -213,11 +273,12 @@ function bookPage(){
  let panel="";
  if(S.step===0)panel=plan(s);
  else if(S.step===1){
-  panel='<h2>항차와 객실을 선택하세요</h2><p class="mini">시간·잔여 수량·요금은 체험용 예시입니다.</p>'+bookLegs().map(leg=>legPanel(s,leg)).join("")+
-    badNotice(S.notice)+'<div class="actions">'+button("여정으로","back")+(s.vehicle!=="none"&&!["cargo","delivery","motor"].includes(s.service)?button("여객만 선택","remove-car"):"")+(chosen().length<bookLegs().length?button("요금 확인","review","","primary"):"")+'</div>';
+  panel='<h2>항차와 객실을 선택하세요</h2><p class="mini">시간·잔여 수량·요금은 체험용 예시입니다.</p>'+sailingSummary(s,chosen())+bookLegs().map(leg=>legPanel(s,leg)).join("")+
+    badNotice(S.notice)+'<div class="actions">'+button("여정으로","back")+(s.vehicle!=="none"&&!["cargo","delivery","motor"].includes(s.service)?button("여객만 선택","remove-car"):"")+'</div>';
  }else{
   const selected=chosen(),bill=M.lines(s,selected,S.extra);
-  panel='<h2>결제 전 확인</h2>'+selected.map(t=>kv(legName(t.leg),describe(t)+" ~ "+t.arrival+"<br>"+t.ship)+(M.heads(s)?kv("객실",M.roomLabel(s,t)):"")+kv("차량·선적",esc(Vehicles.summary(s,t)||"없음"))).join("")+
+  panel='<h2>결제 전 확인</h2>'+selected.map(t=>kv(legName(t.leg),describe(t)+" ~ "+t.arrival+"<br>"+t.ship)+(M.heads(s)?kv("객실",M.roomLabel(s,t)):"")+(M.petCount(s,t)?kv("동반 동물",M.petCount(s,t)+"마리"):"")+kv("차량·선적",esc(Vehicles.summary(s,t)||"없음"))).join("")+
+   proofGuide(s,selected)+selected.filter(t=>bill.some(x=>x.leg===t.leg&&x.type==="bicycle")).map(t=>preBoarding(t)).join("")+
    '<details class="fold" open id="bill"><summary>승객·객실·차량별 금액</summary>'+renderLines(bill)+'</details>'+
    ["여객·객실","차량","자전거·전동킥보드"].map((label,i)=>{
      const lines=bill.filter(x=>(x.type==="car"?1:x.type==="bicycle"?2:0)===i);
@@ -242,7 +303,7 @@ function startMockCancel(){
 function remainingTrip(b,t){
  const current=b.lines.filter(x=>x.active&&x.leg===t.leg);
  if(!current.length)return '<strong class="cancelled">구간 취소 완료</strong>';
- if(!b.lines.some(x=>x.leg===t.leg&&!x.active))return (t.cabin?esc(t.cabin):"")+(t.vehicles&&t.vehicles!=="없음"?"<br>"+esc(t.vehicles):"");
+ if(!b.lines.some(x=>x.leg===t.leg&&!x.active))return (t.cabin?esc(t.cabin):"")+(t.pets?"<br>반려동물 "+Number(t.pets)+"마리":"")+(t.vehicles&&t.vehicles!=="없음"?"<br>"+esc(t.vehicles):"");
  return '유지 중 · '+current.map(x=>esc(x.label)).join(", ");
 }
 function mockIntro(){
@@ -251,8 +312,8 @@ function mockIntro(){
 function lookupForm(){
  const v=S.lookup;
  const list=Object.values(records).slice(0).reverse().map(b=>'<div class="kv"><span>'+esc(b.id)+' · '+statusName(b)+'</span>'+button("열기","open",b.id)+'</div>').join("");
- return mockIntro()+'<section class="card"><h2>예약을 찾으세요</h2><p class="mini">예약 완료 문자에 적힌 발권처와 회원 여부를 기준으로 선택하세요.</p>'+
- '<div class="fields">'+select("provider","발권처",[["ksea","한국해운조합"],["seaferry","씨월드 기존 예약"],["agency","대리점"]],v.provider,true)+select("method","예약 방식",[["guest","비회원"],["member","회원"]],v.method,true)+'</div>'+lookupHelp(v)+
+ return mockIntro()+'<section class="card"><h2>예약을 찾으세요</h2><p class="mini">이 브라우저에서 만든 모의 예약번호만 입력하세요. 실제 전화번호와 개인정보는 필요하지 않습니다.</p>'+
+ '<div class="fields">'+select("provider","조회 경로",[["auto","모의 예약번호로 자동 찾기"],["ksea","한국해운조합"],["seaferry","씨월드 기존 예약"],["agency","대리점"]],v.provider,true)+(v.provider==="ksea"?select("method","한국해운조합 예약 방식",[["guest","비회원"],["member","회원"]],v.method,true):"")+'</div>'+lookupHelp(v)+
  '<label class="field">예시 예약번호<input data-lookup="code" value="'+esc(v.code)+'" placeholder="예: DEMO-1001" autocomplete="off"></label>'+
  badNotice(S.notice)+(S.notice.startsWith("발권처 또는")?button("이 예시 예약의 조회 조건 적용","correct-lookup"):"")+'<div class="actions">'+button("예시 예약 만들기","case","partial")+button("예약 조회","lookup","","primary")+'</div></section>'+
  '<section class="card"><h2>이 브라우저의 모의 예약</h2>'+(list||'<p class="blank">아직 모의 예약이 없습니다.</p>')+'</section>';
@@ -279,17 +340,19 @@ function managePage(){
       '<div class="actions refund-actions">'+(!forced?button("전체 선택","select-all"):"")+'<span class="pick-count" aria-live="polite">'+(forced?active.length:S.selected.length)+'건 선택</span>'+button("환불액 확인","preview-cancel","","primary")+'</div>')+'</section>';
  }
  const receipts=b.receipts.map(r=>'<section class="card cancel-receipt"><span class="chip">모의 취소</span><h2>취소 내역</h2>'+kv("접수번호",esc(r.id))+kv("취소 대상",r.affected.map(x=>legName(x.leg)+" "+x.label).join(", "))+kv("공제금",won(r.fee))+kv("환불액",won(r.net))+kv("환불 상태",esc(r.status))+'<div class="actions">'+(r.status==="환불 처리 중"?button("테스트 환불 상태 갱신","refund-status",r.id):"")+'</div></section>').join("");
- return '<div class="layout"><div><section class="card"><span class="chip">'+statusName(b)+'</span><h2>'+ticketTitle(b)+'</h2>'+b.selection.map(t=>kv(legName(t.leg),describe(t)+"<br>"+esc(t.ship)+"<br>"+remainingTrip(b,t))).join("")+paymentInfo(b)+'<div class="actions">'+button("예약 목록","hide")+(active.length?button("모의 취소하기","to-cancel","","primary"):button("취소 다시 체험","trial","","primary"))+'</div></section>'+action+receipts+(b.paid===false?"":AfterBooking.render(b))+'</div>'+manageAside(b)+'</div>';
+ return '<div class="layout"><div><section class="card"><span class="chip">'+statusName(b)+'</span><h2>'+ticketTitle(b)+'</h2>'+b.selection.map(t=>kv(legName(t.leg),describe(t)+"<br>"+esc(t.ship)+"<br>"+remainingTrip(b,t))).join("")+paymentInfo(b)+b.selection.filter(t=>active.some(x=>x.leg===t.leg&&x.type==="bicycle")).map(t=>preBoarding(t,b.paid!==false)).join("")+'<div class="actions">'+button("예약 목록","hide")+(active.length?button("모의 취소하기","to-cancel","","primary"):button("취소 다시 체험","trial","","primary"))+'</div></section>'+action+receipts+(b.paid===false?"":AfterBooking.render(b))+'</div>'+manageAside(b)+'</div>';
 }
 function casesPage(){
- return '<div class="layout"><div><section class="card"><h2>재현 시나리오</h2><div class="cases">'+M.presets.map(([id,name,description])=>'<button type="button" data-act="case" data-value="'+id+'" class="case"><strong>'+esc(name)+'</strong><span>'+esc(description)+'</span></button>').join("")+'</div></section></div>'+
- '<aside class="card info"><h2>관찰과 개선</h2><ul><li>휴대폰의 유형과 편도·왕복을 고른 뒤에 출발지·날짜를 입력합니다. 반복 이동을 줄이도록 여정, 차량, 인원을 한 화면에 모았습니다. 객실과 편의시설은 선박별 3D 모형으로 비교합니다.</li><li>발권처와 회원 여부에 따라 조회 경로가 나뉩니다. 조회 조건과 올바른 다음 경로를 표시했습니다.</li><li>결제 지연과 취소 후 환불 진행을 각각 구분해 재요청 여부를 판단하도록 했습니다.</li></ul>'+
+ const featured=["five","pet-round","sm-cargo"];
+ const ordered=[...featured.map(id=>M.presets.find(x=>x[0]===id)),...M.presets.filter(x=>!featured.includes(x[0]))];
+ return '<div class="layout"><div><section class="card"><h2>재현 시나리오</h2><div class="cases">'+ordered.map(([id,name,description])=>'<button type="button" data-act="case" data-value="'+id+'" class="case"><strong>'+esc(name)+'</strong><span>'+esc(description)+'</span></button>').join("")+'</div></section></div>'+
+ '<aside class="card info"><h2>관찰과 개선</h2><ul><li>편도·왕복을 고르고 출발지와 날짜를 입력합니다. 반복 이동을 줄이도록 여정, 차량, 인원을 한 화면에 모았습니다. 객실과 편의시설은 선박별 3D 모형으로 비교합니다.</li><li>모의 예약번호로 바로 조회할 수 있습니다. 발권처가 다른 예시에서는 조회 조건을 맞추는 방법도 확인할 수 있습니다.</li><li>결제 지연과 취소 후 환불 진행을 각각 구분해 재요청 여부를 판단하도록 했습니다.</li></ul>'+
  '<details><summary>확인한 공개 자료</summary><p><a target="_blank" rel="noopener" href="https://www.seaferry.co.kr/bbs/content.php?co_id=p201">공식 예약하기</a></p><p>'+official('p101','선박별 운임표')+' · '+official('p301','퀸제누비아')+' · '+official('p302','퀸제누비아Ⅱ')+' · '+official('p304','퀸메리')+' · '+official('p303','산타모니카')+'</p><p>'+external(DeckQ1.url,'퀸제누비아 층별 안내도')+' · '+external('https://seaferry.co.kr/vr/vr1/index.html','퀸제누비아Ⅱ VR')+' · '+external('https://seaferry.co.kr/vr3/vr1/index.html','산타모니카 VR')+'</p><p>외관 사진 참고 '+external('https://www.donga.com/news/Society/article/all/20250419/131446725/2','퀸제누비아')+' · '+external('https://www.donga.com/news/Society/article/all/20240227/123726077/1','퀸제누비아Ⅱ')+' · '+external('https://v.daum.net/v/20260427170002030','퀸메리')+' · '+external('https://www.chosun.com/special/special_section/2022/03/31/M7C457IQNNHPNE3OKVYJNO7BKY/','산타모니카')+'</p><p><a target="_blank" rel="noopener" href="https://www.seaferry.co.kr/bbs/content.php?co_id=p902">공식 예약확인·취소</a></p><p><a target="_blank" rel="noopener" href="https://www.seaferry.co.kr/noticepage.php?noticegubn=1">여객운송약관</a></p></details></aside></div>';
 }
 
 function lookupHelp(v){
- const ksa=v.provider==="ksea";
- return '<div class="notice">'+(v.provider==="agency"?"구매한 대리점에서 확인할 수 있습니다.":ksa?(v.method==="guest"?"비회원은 이름과 예매번호 또는 이름·연락처·예약 비밀번호로 조회합니다.":"한국해운조합 회원 예약 내역을 확인하세요."):"씨월드 기존 예약은 예약번호와 연락처로 조회합니다.")+' 여기서는 모의 예약번호만 사용합니다. '+official("p902","실제 예약 조회·취소")+'</div>';
+ const tip=v.provider==="agency"?"대리점 발권 건은 구매한 곳에서 확인하세요.":v.provider==="ksea"?"한국해운조합 회원 여부는 선사 홈페이지 회원 여부와 다릅니다.":v.provider==="seaferry"?"선사 기존 예약은 예약번호와 연락처로 조회하는 경로입니다.":"실제 조회 방법은 선박과 출항일, 발권처에 따라 달라집니다.";
+ return '<div class="notice">'+tip+' '+official("p902","공식 조회 경로 확인")+'</div>';
 }
 function paymentInfo(b){
  if(b.paid===false&&b.status!=="cancelled")return '<div class="notice">가상계좌 체험 · 실제 입금할 수 없는 모의 계좌입니다. '+(Date.now()>b.due?"입금 기한이 지났습니다. 예약을 취소한 뒤 다시 예약하세요.":'입금 기한 '+new Date(b.due).toLocaleString('ko-KR')+button("모의 입금 확인","deposit",b.id,"primary"))+'</div>';
@@ -361,7 +424,7 @@ function selectLeg(leg,i){
  if(S.chosen[leg]===i)return;
  S.chosen[leg]=i;
  delete S.filters["price"+leg];delete S.filters["available"+leg];
- S.filters[leg]=S.form.pets?"pet":"all";
+ S.filters[leg]=M.petCount(S.form,leg)?"pet":"all";
  M.initLeg(S.form,M.sailing(S.form,leg,i,S.preset));
 }
 function reset(){flowId++;S.form=M.initial();S.chosen={};S.filters={};S.preset="";S.step=0;S.extra=0;S.resolved=false;S.payPending=false;S.notice="";}
@@ -373,7 +436,7 @@ function preload(id){
    if(id==="agency")b.provider="agency";
    if(id==="done")records[b.id]=M.cancel(b,b.lines.map(x=>x.id)).booking;else records[b.id]=b;
    persist();
-   if(id==="lookup"){switchTab("manage");S.id=null;S.lookup={provider:"seaferry",method:"member",code:b.id};}
+   if(id==="lookup"){switchTab("manage");S.id=null;S.lookup={provider:"ksea",method:"member",code:b.id};}
    else openRecord(b.id);
    return;
  }
@@ -384,6 +447,17 @@ function preload(id){
  if(id==="sold"){S.step=1;}
  if(id==="invalid"){S.form.adult=0;}
  if(id==="special"){S.form.purpose="pet";newService(S.form,"pet");}
+ if(id==="five"){
+   S.form.adult=5;S.step=1;selectLeg("O",0);
+   S.form.rooms.O=RoomPicker.suggestions(S.form,chosen()[0]).find(c=>c.key==="suite:bed").rows;
+ }
+ if(id==="pet-round"){
+   S.form.purpose="pet";newService(S.form,"pet");Object.assign(S.form,{trip:"round",adult:2,returnPets:"0"});
+   S.step=1;selectLeg("O",1);selectLeg("R",2);
+ }
+ if(id==="sm-cargo"){
+   S.form.purpose="cargo";newService(S.form,"cargo");Object.assign(S.form,{route:"jindo",vehicleModel:3,vehicleLoad:"loaded"});S.step=1;
+ }
  if(id==="suite"){S.form.adult=3;S.step=1;selectLeg("O",0);S.form.rooms.O=[M.allocate(S.form,chosen()[0],"suite",2),M.allocate(S.form,chosen()[0],"eco",1)];}
  if(id==="freight"||id==="bicycle"){S.form.purpose="cargo";newService(S.form,id==="freight"?"cargo":"bicycle");}
  if(id==="bank"){S.form.checkout={payment:"bank"};S.step=2;selectLeg("O",0);}
@@ -404,13 +478,19 @@ function updateForm(el){
    RoomPicker.adjust(s,chosen().find(x=>x.leg===leg),id,form,Number(v));
  }else{
    if(form==="fare")s.fare[leg]=v;
-   else s[form]=el.type==="checkbox"?el.checked:["adult","child","infant","pets","kg","bikes","vehicleModel","vehicleCount"].includes(form)?Number(v):v;
+   else s[form]=el.type==="checkbox"?el.checked:["adult","child","infant","pets","kg","bikes","racks","scooter","eBikes","trailers","vehicleModel","vehicleCount"].includes(form)?Number(v):v;
+   if(["bikes","eBikes"].includes(form))s.racks=Math.min(s.racks,s.bikes+s.eBikes);
+   if(["pets","kg","petType","returnPets"].includes(form)){
+     if(s.checkout)s.checkout.agreePet=false;
+     for(const leg of ["O","R"])S.filters[leg]=M.petCount(s,leg)?"pet":"all";
+   }
+   if(form==="partner")s.proof=false;
    if(form==="vehicle"){
      s.vehicleModel=0;
      if(s.vehicle==="none")s.vehicleCount=1;
      if(s.purpose==="normal")s.service=s.vehicle==="none"?"normal":"car";
    }
-   if(form==="route"){S.chosen={};s.rooms={};S.filters={};}
+   if(form==="route"||form==="reverse"){S.chosen={};s.rooms={};S.filters={};}
    if(form==="out"||form==="back")delete S.chosen[form==="out"?"O":"R"];
  }
  S.notice="";render();
@@ -440,12 +520,13 @@ const actions={
  tab:v=>switchTab(v),case:preload,trial:startMockCancel,
  "clear-cancel":()=>{S.selected=[];S.preview=false;S.notice="";},
  swap:()=>{S.form.reverse=S.form.reverse==="in"?"out":"in";S.chosen={};S.notice="";},
- trip:v=>{S.form.trip=v;S.notice="";},
+ trip:v=>{S.form.trip=v;S.form.proof=false;S.notice="";},
  purpose:v=>{if(v===S.form.purpose)return;S.form.purpose=v;newService(S.form,Object.keys(services[v])[0]);S.chosen={};S.notice="";},
  service:v=>{if(S.form.service===v)return;newService(S.form,v);S.chosen={};S.notice="";},
  search:()=>{
   S.notice=M.validate(S.form);if(S.notice)return;
   for(const t of chosen()){
+    if(!M.petCount(S.form,t)&&S.filters[t.leg]==="pet")S.filters[t.leg]="all";
     if(M.availability(S.form,t))delete S.chosen[t.leg];
     else RoomPicker.reconcile(S.form,t);
   }
@@ -469,7 +550,7 @@ const actions={
   if(chosen().length!==bookLegs().length)S.notice="가는 편과 오는 편 중 필요한 항차를 선택해 주세요.";
   else if(!M.tripOrder(chosen()))S.notice="오는 편은 가는 편 도착보다 나중에 출항해야 합니다. 날짜나 항차를 바꿔 주세요.";
   else {
-   for(const t of chosen()){const error=M.checkLeg(S.form,t);if(error){S.notice=legName(t.leg)+" · "+error;return;}}
+   for(const t of chosen()){const error=M.checkLeg(S.form,t);if(error){S.notice=error.startsWith(legName(t.leg))?error:legName(t.leg)+" · "+error;return;}}
    S.step=2;
 
   }
@@ -480,6 +561,10 @@ const actions={
  "remove-car":()=>{S.form.vehicle="none";if(S.form.service==="car")S.form.service="normal";S.notice="차량을 제외한 잔여석과 요금을 표시했습니다.";},
  pay:()=>{
   if(S.step!==2||S.payPending)return;
+  const journeys=chosen();
+  if(journeys.length!==bookLegs().length||!M.tripOrder(journeys)){S.notice="항차를 다시 확인해 주세요.";return;}
+  S.notice=M.validate(S.form)||journeys.map(t=>M.checkLeg(S.form,t)).find(Boolean)||"";
+  if(S.notice)return;
   S.notice=Checkout.validate(S.form);if(S.notice)return;
   if(S.preset==="stock"&&!S.resolved){S.resolved=true;delete S.chosen.O;S.step=1;S.notice="선택하신 가는 편의 잔여석이 바뀌었습니다. 다른 항차를 선택해 주세요.";return;}
   if(S.preset==="fare"&&!S.resolved){S.resolved=true;S.extra=3000;S.notice="성인 운임이 구간당 3,000원 올랐습니다. 변경된 합계를 확인해 주세요.";return;}
@@ -488,9 +573,9 @@ const actions={
   finishPayment();
  },
  "pay-status":()=>{S.resolved=true;S.payPending=false;S.notice="결제된 내역이 없습니다. 입력한 여정으로 다시 시도할 수 있습니다.";},
- lookup:()=>{const b=records[S.lookup.code.trim().toUpperCase()];if(!b)S.notice="예약을 찾지 못했습니다. 예시 예약번호를 확인해 주세요.";else if(b.provider!==S.lookup.provider||b.method!==S.lookup.method)S.notice="발권처 또는 회원 유형이 예약과 다릅니다. 예약 문자에서 확인한 경로로 다시 조회해 주세요.";else openRecord(b.id);},
+ lookup:()=>{const b=records[S.lookup.code.trim().toUpperCase()];if(!b||!Array.isArray(b.lines))S.notice="예약을 찾지 못했습니다. 예시 예약번호를 확인해 주세요.";else if(S.lookup.provider!=="auto"&&(b.provider!==S.lookup.provider||(b.provider==="ksea"&&b.method!==S.lookup.method)))S.notice="발권처 또는 회원 유형이 예약과 다릅니다. 예시 예약의 조회 조건을 적용하거나 자동 찾기를 선택해 주세요.";else openRecord(b.id);},
  "correct-lookup":()=>{const b=records[S.lookup.code.trim().toUpperCase()];if(b){S.lookup.provider=b.provider;S.lookup.method=b.method;S.notice="";}},
- open:openRecord,hide:()=>{S.id=null;S.notice="";},
+ open:openRecord,hide:()=>{S.id=null;S.lookup={provider:"auto",method:"guest",code:""};S.notice="";},
  "select-all":()=>{S.selected=activeRecord().lines.filter(x=>x.active).map(x=>x.id);S.notice="";S.preview=false;},
  "edit-cancel":()=>{S.preview=false;S.notice="";},
  "preview-cancel":()=>{const result=M.refund(activeRecord(),S.selected);S.notice=result.error||"";S.preview=!result.error;},
@@ -530,7 +615,7 @@ document.addEventListener("click",event=>{
  if(hit.dataset.act==="preview-cancel"&&S.preview)focusSection(document.getElementById("cancel-review"),"center");
  else if(hit.dataset.act==="confirm-cancel")focusSection(root.querySelector(".cancel-receipt"),"center");
  else if(hit.dataset.act==="trial"||hit.dataset.act==="edit-cancel")focusSection(document.getElementById("cancel-form"));
- else if(S.notice&&root.querySelector(".notice.error,[role=status]"))focusSection(root.querySelector(".notice.error,[role=status]"),"center");
+ else if(S.notice&&root.querySelector(".notice.error,[role=status]"))focusSection(root.querySelector(".notice.error")||root.querySelector("[role=status]"),"center");
  else if(S.step!==previousStep){
     window.scrollTo(0,0);
     const h=root.querySelector("h2");if(h){h.tabIndex=-1;h.focus({preventScroll:true});}

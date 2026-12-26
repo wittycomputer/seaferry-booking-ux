@@ -1,6 +1,6 @@
 (function(scope){
   "use strict";
-  const defaults={route:"mokpo",reverse:"out",trip:"one",out:"",back:"",adult:1,child:0,infant:0,vehicle:"none",purpose:"normal",service:"normal",pets:0,kg:3,bikes:0,carrier:"none",petType:"dog",partner:"A",proof:false};
+  const defaults={route:"mokpo",reverse:"out",trip:"one",out:"",back:"",adult:1,child:0,infant:0,vehicle:"none",purpose:"normal",service:"normal",pets:0,returnPets:"",kg:3,bikes:0,eBikes:0,trailers:0,racks:0,scooter:0,petType:"dog",partner:"A",proof:false};
   const ROUTES={mokpo:["목포","제주"],jindo:["진도","제주"],chuja:["추자","제주"],island:["진도","추자"]};
   const schedule={
     mokpo:[["q1","01:00","05:30","13:40","18:10"],["q2","08:30","12:45","16:45","21:00"],["qm","14:00","18:50","07:20","12:10"]],
@@ -21,6 +21,22 @@
       return {key,type,fare,label:names[type]+" "+(i+1)};
     }));
   }
+  function petCount(s,t){
+    const leg=typeof t==="string"?t:t.leg;
+    if(s.service==="delivery"||(leg==="R"&&s.trip!=="round"))return 0;
+    if(leg==="R"&&s.returnPets!=null&&s.returnPets!=="")return Number(s.returnPets);
+    return Number(s.pets??0);
+  }
+  function petInput(s,t){
+    const count=petCount(s,t);
+    if(!Number.isInteger(count)||count<0)return "반려동물 마릿수를 확인해 주세요.";
+    if(!count)return "";
+    if(!Number.isFinite(s.kg)||s.kg<=0)return "반려동물 체중을 확인해 주세요.";
+    if(!["dog","cat"].includes(s.petType))return "기타 동물의 승선 조건은 선사에 문의해 주세요. 체험판은 반려견과 반려묘를 지원합니다.";
+    if(count>s.adult)return "체험판은 성인 보호자 1명당 1마리로 배정합니다. 혼자 여러 마리를 동반할 때는 선사에 문의해 주세요.";
+    if(["blood","student","partner"].includes(s.service))return "이 할인 예시에 펫 객실이 포함되지 않습니다. 반려동물 예약을 선택해 주세요.";
+    return "";
+  }
   function validate(s){
     if(!s.out||s.out<dateOffset(0))return "오늘 이후의 가는 날을 선택해 주세요.";
     if(s.trip==="round"&&(!s.back||s.back<s.out))return "오는 날을 가는 날과 같거나 이후로 선택해 주세요.";
@@ -29,8 +45,13 @@
       if(s.infant>s.adult)return "동반 유아 수를 확인해 주세요. 성인 한 명당 유아 한 명으로 설정한 예시입니다.";
       if(passengers(s).some(x=>x.fare==="group")&&s.adult+s.child<20)return "일반단체는 20명 이상일 때 선택할 수 있습니다.";
     }
-    if(s.purpose==="pet"&&!s.pets)return "동반하는 반려동물 수를 선택해 주세요.";
-    if(s.service==="bicycle"&&!s.bikes)return "자전거 수를 선택해 주세요.";
+    if(s.purpose==="pet"&&!petCount(s,"O")&&!petCount(s,"R"))return "동반하는 반려동물 수를 선택해 주세요.";
+    for(const leg of s.trip==="round"?["O","R"]:["O"]){
+      const issue=petInput(s,leg);
+      if(issue)return (leg==="O"?"가는 편":"오는 편")+" · "+issue;
+    }
+    if(s.service==="bicycle"&&!(s.bikes||s.eBikes||s.trailers||s.scooter))return "자전거 또는 전동킥보드를 한 대 이상 선택해 주세요.";
+    if(s.racks>s.bikes+s.eBikes)return "일반·전기자전거 대수에 맞춰 캐리어 수를 선택해 주세요.";
     if(s.service==="student"&&(s.route!=="mokpo"||s.out<"2026-11-20"||(s.trip==="round"?s.back:s.out)>"2026-12-31"))return "수험생 행사는 2026년 11월 20일~12월 31일 목포 ↔ 제주 구간입니다. 다른 날짜라면 일반 예약을 선택해 주세요.";
     if(s.service==="blood"&&s.route==="chuja")return "추자 ↔ 제주 구간은 헌혈 할인 대상에서 제외됩니다.";
     if(s.purpose==="discount"&&!s.proof)return "할인 대상과 증빙 조건을 확인해 주세요.";
@@ -60,18 +81,23 @@
   }
   function restriction(s,t,r){
     if(r.exclusive)return "단체 문의";
-    if(r.pet&&!s.pets)return "반려동물 수 선택 필요";
+    if(r.pet&&!petCount(s,t))return "반려동물 수 선택 필요";
+    if(r.minPeople&&heads(s)<r.minPeople)return r.minPeople+"명부터 선택";
     if(r.maxKg&&(r.strictKg?s.kg>=r.maxKg:s.kg>r.maxKg))return "체중 조건 확인";
-    if(r.id==="petEco"&&s.petType!=="dog")return "소형견 전용";
+    if(r.dogOnly&&s.petType!=="dog")return r.id==="petEco"?"소형견 전용":"중·소형견 전용";
     if(s.service==="blood"&&!["eco","bed"].includes(r.id))return "헌혈 할인 제외";
-    if(["student","partner"].includes(s.service)&&r.id!=="eco")return "할인 대상 외";
+    if(["student","partner"].includes(s.service)&&r.id!=="eco"&&!(s.service==="partner"&&s.partner==="B"&&r.id==="bed"))return "할인 대상 외";
     if(!stock(t,r))return "매진";
     return "";
   }
   function availability(s,t){
     if(s.service!=="delivery"&&t.seats<s.adult+s.child)return "여객석 부족";
-    if(s.vehicle!=="none"&&t.cars<1)return "차량 선적 만석";
-    return "";
+    if(petCount(s,t)){
+      const issue=petInput(s,t);
+      if(issue)return issue;
+      if(!defaultRooms(s,t).length)return "조건에 맞는 펫 객실 부족 · 다른 항차 선택 또는 선사 문의";
+    }
+    return Vehicles.availability(s,t);
   }
   function tripOrder(selection){
     const out=selection.find(t=>t.leg==="O"), back=selection.find(t=>t.leg==="R");
@@ -81,54 +107,106 @@
   const heads=s=>s.service==="delivery"?0:s.adult+s.child;
   function allocate(s,t,id,n=heads(s)){
     const r=room(t,id);
-    return {id,n,qty:Math.ceil(n/r.cap)};
+    let qty=Math.ceil(n/r.cap);
+    if(r.pet&&r.unit!=="인")qty=Math.max(qty,Math.min(petCount(s,t),stock(t,r),Math.floor(n/(r.minPeople||1))));
+    return {id,n,qty};
+  }
+  // 펫코노미 외 객실의 동반 한도는 선사 확인 대상이다. 이 체험판은
+  // 성인 보호자 1명과 별도 객실·세트·좌석 1개를 동물 한 마리에 배정한다.
+  function defaultRooms(s,t){
+    const size=heads(s),count=petCount(s,t),list=Fleet[t.vessel].rooms;
+    if(!size||size>t.seats)return [];
+    if(!count)return [allocate(s,t,"eco")];
+    if(petInput(s,t))return [];
+    const eligible=list.filter(r=>r.pet&&!restriction(s,t,r));
+    // 일행이 함께 탈 수 있는 객실을 먼저 찾고, 펫코노미의 1:1 조건을 지킨다.
+    for(const r of eligible){
+      if(r.id==="petEco"&&size!==count)continue;
+      const row=allocate(s,t,r.id,size);
+      if(row.qty===count&&row.qty<=stock(t,r)&&size>=row.qty*(r.minPeople||1))return [row];
+      if(r.id==="petBusiness"&&row.qty<=stock(t,r))return [row];
+    }
+    // 일행이 정원을 넘으면 보호자와 반려동물 자리를 먼저 확보하고
+    // 다른 승객은 해당 항차의 일반실에 배정한다.
+    let left=count,free=size-count;
+    const rows=[];
+    for(const r of eligible.sort((a,b)=>b.cap-a.cap)){
+      if(!left)break;
+      if(r.minPeople)continue;
+      const qty=Math.min(left,stock(t,r)),extra=Math.min(free,qty*(r.cap-1));
+      rows.push({id:r.id,n:qty+extra,qty});
+      left-=qty;free-=extra;
+    }
+    if(left)return [];
+    if(free)rows.push(allocate(s,t,"eco",free));
+    return rows;
   }
   function rooms(s,t){
     if(!heads(s))return [];
-    return s.rooms[t.leg]??[allocate(s,t,"eco")];
+    return s.rooms[t.leg]??defaultRooms(s,t);
   }
   function initLeg(s,t){
-    const list=Fleet[t.vessel].rooms;
-    let r=s.pets?list.find(x=>x.pet&&!restriction(s,t,x)&&x.cap*stock(t,x)>=heads(s)):list[0];
-    s.rooms[t.leg]=r&&heads(s)?[allocate(s,t,r.id)]:[];
+    s.rooms[t.leg]=defaultRooms(s,t);
     Vehicles.init(s,t);
   }
   function roomLabel(s,t){return rooms(s,t).map(x=>{
     const r=room(t,x.id);
     return r.name+" "+(r.unit==="인"?"":x.qty+r.unit+" · ")+x.n+"명";
   }).join(" / ");}
-  function checkLeg(s,t){
+  function checkRooms(s,t){
     const selections=rooms(s,t);
     if(s.service!=="delivery"){
+      const petError=petInput(s,t),count=petCount(s,t);
+      if(petError)return petError;
+      if(heads(s)>t.seats)return "여객석이 부족합니다. 다른 항차를 확인해 주세요.";
       if(selections.reduce((n,x)=>n+x.n,0)!==heads(s))return "객실별 인원의 합계를 승객 "+heads(s)+"명에 맞춰 주세요. 유아는 별도로 등록합니다.";
+      let slots=0;
+      const seen=new Set();
       for(const x of selections){
-        const r=room(t,x.id),msg=restriction(s,t,r);
+        const r=room(t,x.id);
+        if(!r||seen.has(x.id))return "선택한 항차의 객실 종류를 다시 확인해 주세요.";
+        seen.add(x.id);
+        const msg=restriction(s,t,r);
         if(msg)return r.name+" · "+msg;
         if(x.qty>stock(t,r))return r.name+" 잔여 수량이 부족합니다. 다른 객실에 인원을 나눠 주세요.";
-        if(x.n<1||x.qty<1||x.qty>x.n||x.n>x.qty*r.cap)return r.name+"의 정원과 선택 인원을 확인해 주세요.";
-        if(x.id==="petEco"&&x.n!==s.pets)return "펫코노미는 반려견 한 마리당 보호자 한 명을 배정해 주세요.";
+        if(!Number.isInteger(x.n)||!Number.isInteger(x.qty)||x.qty<1||x.n<x.qty*(r.minPeople||1)||x.n>x.qty*r.cap)return r.name+"의 정원과 선택 인원을 확인해 주세요.";
+        if(x.id==="petEco"&&x.n>count)return "펫코노미는 반려견 한 마리당 보호자 한 명을 배정해 주세요.";
+        if(r.pet)slots+=x.qty;
       }
-      if(s.pets&&!selections.some(x=>room(t,x.id).pet))return "반려동물 동반 가능 객실을 선택해 주세요.";
+      if(count&&!slots)return "반려동물 동반 가능 객실을 선택해 주세요.";
+      if(count>slots)return "체험판은 펫 객실·세트·좌석 1개당 1마리로 배정합니다. "+count+"마리에 맞게 수량을 늘려 주세요.";
     }
-    return Vehicles.validate(s,t);
+    return "";
+  }
+  function checkLeg(s,t){
+    return checkRooms(s,t)||Vehicles.validate(s,t);
   }
   function lines(s,selection,extra=0){
     return selection.flatMap(t=>{
-      const result=[],pax=passengers(s);
-      let i=0;
-      for(const a of rooms(s,t)){
+      const result=[],pax=passengers(s),rows=rooms(s,t);
+      // 먼저 선택한 일반실이 보호자 자리를 가져가지 않도록 펫코노미와
+      // 각 펫 객실의 첫 자리에 성인을 한 명씩 먼저 배정한다.
+      const guardians=new Map();
+      let companion=0,adult=0,i=0;
+      const petRows=rows.filter(a=>room(t,a.id).pet).sort((a,b)=>Number(b.id==="petEco")-Number(a.id==="petEco"));
+      for(const row of petRows){
+        const n=Math.min(petCount(s,t)-companion,s.adult-companion,row.qty,row.n);
+        guardians.set(row,n);companion+=n;
+      }
+      for(const a of rows){
         const r=room(t,a.id),unit=price(s,t,r);
         if(r.unit!=="인")for(let n=0;n<a.qty;n++){
           const key=a.qty===1?r.id:r.id+"-"+(n+1);
           result.push({id:t.leg+"-room-"+key,type:"room",leg:t.leg,label:r.name+" "+(a.qty===1?"1"+r.unit:(n+1)+"번 "+(r.unit==="실"?"객실":r.unit)),amount:unit,active:true,room:key,qty:1});
         }
         for(let j=0;j<a.n&&i<pax.length-s.infant;j++,i++){
-          const p=pax[i];
+          const pet=j<(guardians.get(a)||0);
+          const p=pax[pet?adult++:companion++];
           let rate=r.id==="eco"?tickets[p.fare][1]:(p.type==="child"?tickets[p.fare][1]:1);
           if(s.service==="blood"&&i<4&&["eco","bed"].includes(r.id))rate=Math.min(rate,[0,6].includes(new Date(t.day+"T12:00").getDay())?.8:.7);
           if(s.service==="student"&&r.id==="eco"&&i<2)rate=Math.min(rate,.5);
           const amount=r.unit==="인"?Math.round((unit+extra)*rate):0;
-          result.push({id:t.leg+"-"+p.key,leg:t.leg,type:p.type,label:p.label+(p.fare!=="standard"?" · "+tickets[p.fare][0]:"")+" · "+r.name+(r.unit!=="인"&&a.qty>1?" "+(j%a.qty+1)+"번":""),amount,active:true,room:r.unit!=="인"&&a.qty>1?r.id+"-"+(j%a.qty+1):r.id});
+          result.push({id:t.leg+"-"+p.key,leg:t.leg,type:p.type,label:p.label+(p.fare!=="standard"?" · "+tickets[p.fare][0]:"")+" · "+r.name+(r.unit!=="인"&&a.qty>1?" "+(j%a.qty+1)+"번":"")+(pet?" · 반려동물 1마리":""),pet,amount,active:true,room:r.unit!=="인"&&a.qty>1?r.id+"-"+(j%a.qty+1):r.id});
         }
       }
       for(const p of pax.filter(x=>x.type==="infant"))result.push({id:t.leg+"-"+p.key,leg:t.leg,type:p.type,label:p.label,amount:0,active:true});
@@ -137,7 +215,7 @@
   }
   const sum=items=>items.reduce((a,b)=>a+b.amount,0);
   function booking(id,s,selection,extra=0,attrs={}){
-    const itinerary=selection.map(t=>({...t,cabin:roomLabel(s,t),vehicles:Vehicles.summary(s,t)}));
+    const itinerary=selection.map(t=>({...t,cabin:roomLabel(s,t),pets:petCount(s,t),vehicles:Vehicles.summary(s,t)}));
     return {id,route:s.route,service:s.service,method:"guest",provider:"seaferry",status:"active",policy:"standard",selection:itinerary,lines:lines(s,selection,extra),receipts:[],...attrs};
   }
   function refund(b,ids){
@@ -155,6 +233,12 @@
       if(b.service!=="delivery"&&row.type==="car"&&retained.filter(x=>x.leg===row.leg&&x.type==="car").length>retained.filter(x=>x.leg===row.leg&&x.type==="adult").length)return {error:"차량을 유지할 구간에는 차량당 성인 1명 이상이 남아야 합니다. 차량도 취소하거나 취소할 인원을 조정해 주세요."};
       if(row.type==="infant"&&retained.filter(x=>x.leg===row.leg&&x.type==="infant").length>retained.filter(x=>x.leg===row.leg&&x.type==="adult").length)return {error:"이 예시에서는 유아 한 명당 보호자 한 명이 필요합니다."};
       if(["child","infant"].includes(row.type)&&!retained.some(x=>x.leg===row.leg&&x.type==="adult"))return {error:"소아·유아가 이용하는 구간에는 동반 성인이 남아야 합니다. 취소할 인원을 조정해 주세요."};
+    }
+    // A pet travels with its guardian. Do not leave a pet cabin without a guardian.
+    for(const x of affected.filter(line=>line.pet)){
+      const keptRoom=retained.some(y=>y.leg===x.leg&&y.room===x.room&&y.type==="room");
+      if(keptRoom&&!retained.some(y=>y.leg===x.leg&&y.room===x.room&&y.pet))
+        return {error:"반려동물과 보호자를 취소하면 이 펫 객실을 유지할 수 없습니다. 같은 객실의 승객과 객실 요금을 함께 선택해 주세요."};
     }
     const gross=sum(affected);
     const fee=b.paid===false?0:b.policy==="operator"?0:b.policy==="near"?Math.floor(gross*.2):Math.floor(gross*.1);
@@ -188,8 +272,11 @@
     ["operator","선사 결항","예시 공제 0원 전액 환불"],
     ["near","출항 임박","예시 공제율 차이 확인"],
     ["done","이미 취소","중복 취소 방지와 환불 상태"],
-    ["suite","스위트룸과 일반실","객실별 정원과 승객 배정"],["freight","화물차 선적","톤수와 화물 조건 확인"],["bicycle","자전거 여행","자전거·캐리어 추가"],["bank","가상계좌","입금 전·후의 예약 상태"]
+    ["suite","스위트룸과 일반실","객실별 정원과 승객 배정"],["freight","화물차 선적","톤수와 화물 조건 확인"],["bicycle","자전거 여행","자전거·캐리어 추가"],["bank","가상계좌","입금 전·후의 예약 상태"],
+    ["five","5명 객실 나누기","2인실 2개와 다인침대 한 자리"],
+    ["pet-round","왕복 반려동물","가는 편 2인과 반려견, 오는 편 2인"],
+    ["sm-cargo","화물 선적 제한","산타모니카 4.5톤은 선적 불가"]
   ];
-  const api={initial,dateOffset,validate,sailing,availability,tripOrder,lines,sum,booking,refund,cancel,presets,ROUTES,schedule,passengers,tickets,room,rooms,roomLabel,stock,price,restriction,heads,allocate,checkLeg,initLeg};
+  const api={initial,dateOffset,validate,sailing,availability,tripOrder,lines,sum,booking,refund,cancel,presets,ROUTES,schedule,passengers,tickets,room,rooms,roomLabel,stock,price,restriction,heads,allocate,checkLeg,initLeg,petCount,defaultRooms,checkRooms};
   if(typeof module!=="undefined")module.exports=api;else scope.Ferry=api;
 })(globalThis);

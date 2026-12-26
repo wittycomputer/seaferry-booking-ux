@@ -195,3 +195,28 @@ html{scroll-padding-block:12px 100px}
 }
 @container (max-width:280px){.vessel-image span{font-size:.78rem;padding:6px}.vessel-tile>div button{font-size:.71rem}.vessel-tile .vessel-image img{object-fit:contain;background:#e3f3f6}}
 
+
+/* Show the direction of every selection, with counts kept separate from fares. */
+.leg-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.leg-grid button{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px;border:1px solid #aacfd2;border-radius:12px;background:#f2faf9;color:var(--accent-dark);text-align:left;line-height:1.5}
+.leg-grid button:hover,.leg-grid button:focus-visible{background:#e3f5f3;border-color:#147d83}
+.leg-grid button span,.sail-extra{font-size:.9rem;color:#36596b;word-break:keep-all;overflow-wrap:anywhere}
+.sailing .sail-extra,.sailing>span.mini{grid-column:1/-1;padding:9px 11px;color:#145c65;background:#edf7f6;border-radius:8px}
+.sailing>span.mini{background:#fff3e6;color:#824117;font-size:.9rem;font-weight:650}
+.cycle-bill{padding:4px 14px;border-radius:10px;background:#f4f8fc;margin:9px 0}
+.cycle-bill .kv{gap:12px;font-size:.9rem;padding:8px 0;align-items:baseline}
+.cycle-bill .kv strong{white-space:nowrap}
+.cycle-bill .kv:last-child{border-bottom:0;font-weight:700;color:#006b6b}
+.fields.bikes-entry,.fields.pet-entry{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}
+.fields.bikes-entry>.field:last-child,.fields.pet-entry>.field:only-child{grid-column:1/-1}
+#app .field select{min-width:0;max-width:100%}
+#app .sailing .vh-capacity{margin-top:12px}
+#app .sailing>.mini[role=status]{grid-column:1/-1}
+#app .notice,#app .mini{overflow-wrap:anywhere}
+#app .choice{white-space:normal;word-break:keep-all}
+@media(max-width:545px){.leg-grid{gap:6px}.leg-grid button{padding:9px}.leg-grid button strong,.leg-grid button span{font-size:.875rem}}
+@media(max-width:380px){.fields.pet-entry,.fields.bikes-entry{grid-template-columns:minmax(0,1fr)}.leg-grid{grid-template-columns:minmax(0,1fr)}}
+
+.leg-grid button strong,.sailing>span.mini,.sailing .sail-extra{word-break:keep-all;overflow-wrap:anywhere}
+.leg-grid button strong{line-height:1.4}
+.leg-grid button span{line-height:1.55}

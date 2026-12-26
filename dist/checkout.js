@@ -13,6 +13,7 @@
     months:[0,2,3,6,9,12]
   };
   const delivery = s => s.service === "delivery";
+  const hasPet = s => Ferry.petCount(s,"O")>0||Ferry.petCount(s,"R")>0;
   const slots = s => delivery(s) ? [] : Object.keys(kinds).flatMap(type =>
     Array.from({length:s[type] || 0}, (_,i)=>({type,id:type+i,label:kinds[type]+" "+(i+1)})));
   // 가상 승객은 연령 구분과 순번을 키로 사용해 왕복, 인원 변경 시에도 같은 슬롯에 유지한다.
@@ -84,7 +85,7 @@
           ${select("origin","출발 시도",options.origin,c.origin)}</div>
         ${select("memo","특이사항 · "+c.memo.length+"/40자",options.memo,c.memo,v=>v||"없음")}
         ${c.memo?'<p class="mini">'+c.memo+'</p>':""}
-        ${s.pets>0?`<p class="mini">반려동물 ${Number(s.pets)}마리</p>`:""}
+        ${hasPet(s)?'<p class="mini">반려동물 · 가는 편 '+Ferry.petCount(s,"O")+'마리'+(s.trip==="round"?' · 오는 편 '+Ferry.petCount(s,"R")+'마리':'')+'</p>':""}
       </section>
       ${passengers}
       <section><h3>결제 수단</h3>
@@ -92,8 +93,8 @@
         ${payment}
       </section>
       <section><h3>필수 확인 사항</h3>
-        ${check("agreeAll","전체 동의",c.agreeRefund && (delivery(s)||c.agreePet))}
-        ${delivery(s)?"":check("agreePet","반려동물은 일반 객실에 동반할 수 없으며, 승선 시 전용 케이지가 필요함을 확인했습니다.",c.agreePet)}
+        ${check("agreeAll","전체 동의",c.agreeRefund && (!hasPet(s)||c.agreePet))}
+        ${!hasPet(s)?"":check("agreePet","반려동물은 일반 객실에 동반할 수 없으며, 승선 시 전용 케이지가 필요함을 확인했습니다.",c.agreePet)}
         ${check("agreeRefund","취소 시점에 따라 수수료가 달라지는 환불 규정에 동의합니다.",c.agreeRefund)}
         <div class="co-links"><a href="https://www.seaferry.co.kr/bbs/board.php?bo_table=b505" target="_blank" rel="noopener">선박별 여객운송약관</a>
         <a href="https://www.seaferry.co.kr/noticepage.php?noticegubn=1" target="_blank" rel="noopener">승선 안내와 환불 규정</a></div>
@@ -105,7 +106,7 @@
     const key=el.dataset.check, value=el.value;
     if(key==="agreeAll"){
       c.agreeRefund=el.checked;
-      if(!delivery(s))c.agreePet=el.checked;
+      if(hasPet(s))c.agreePet=el.checked;
     } else if(key==="agreeRefund"||key==="agreePet") c[key]=el.checked;
     else if(key==="roster") c.deferred=value==="later";
     else if(key==="representative" && pool.includes(value)) c.representative=value;
@@ -124,7 +125,7 @@
   function validate(s) {
     const {c,rows}=state(s);
     if(!delivery(s)&&!rows.length) return "여정 조건에서 승선 인원을 확인해 주세요.";
-    if(!delivery(s)&&!c.agreePet) return "반려동물의 일반 객실 이용 제한을 확인해 주세요.";
+    if(hasPet(s)&&!c.agreePet) return "반려동물의 일반 객실 이용 제한을 확인해 주세요.";
     if(!c.agreeRefund) return "취소 및 환불 규정에 동의해 주세요.";
     return "";
   }
@@ -134,7 +135,7 @@
       representative:c.representative, phone:c.phone, origin:c.origin, memo:c.memo,
       passengers:deferred?[]:rows.map(p=>profile(s,p,pool)), deferred,
       payment:c.payment, ...(c.payment==="card"?{card:c.card,cardType:c.cardType,months:c.months}:{}),
-      agreePet:!delivery(s)&&!!c.agreePet, agreeRefund:!!c.agreeRefund
+      agreePet:hasPet(s)&&!!c.agreePet, agreeRefund:!!c.agreeRefund
     };
   }
   globalThis.Checkout={render,validate,data,handle,names};

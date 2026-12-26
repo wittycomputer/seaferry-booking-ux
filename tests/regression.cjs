@@ -99,7 +99,7 @@ const { join }=require("node:path");
   await click("review");await see("승선자 명단이 필요 없습니다");await pay();await see("예약 확정");await see("자택 탁송");await click("select-all");await click("preview-cancel");await see("147,600원");
  });
  await verify("바이크 배기량",async()=>{
-  await use("walk");await click("purpose","cargo");await click("service","motor");await start();await vehicle("model").selectOption("2");await total(72400);await confirm();await see("바이크 500cc");
+  await use("walk");await click("purpose","cargo");await click("service","motor");await start();await vehicle("model").selectOption("2");await total(72400);await confirm();await see("바이크 401~600cc");
  });
  await verify("차량 추가·검색·삭제 및 운전자 부족",async()=>{
   await use("walk");await click("service","car");await start();await vehicle("add").click();await click("review");await see("운전할 성인");
@@ -138,7 +138,7 @@ const { join }=require("node:path");
   await after("tax");await after("eligible");await after("company");await after("request");await see("모의 요청 완료");await after("close");
  });
  await verify("동의 누락 방지 · 법인 할부 · 명단 사후 입력",async()=>{
-  await use("walk");await start();await click("review");await click("pay");await see("이용 제한을 확인해");
+  await use("walk");await start();await click("review");await click("pay");await see("취소 및 환불 규정에 동의해 주세요.");assert.equal(await check("agreePet").count(),0);
   await choice("roster","later");await choice("cardType","법인");await page.locator("select[data-check=months]").selectOption("3");await pay();await see("예약 확정");
   await after("list");await after("fill");await after("save");await after("close");await after("receipt");await see("법인 카드 · 3개월 할부");await after("close");
  });
