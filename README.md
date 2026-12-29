@@ -8,6 +8,8 @@
 
 ## 예약할 때 바로 보이는 선택 항목
 
+[개선 보고서 8~10쪽](docs/report.pdf#page=8)에서 하단 버튼 위치와 입력 화면의 변화, 당일 복귀편을 다음 날로 바꾸는 과정을 비교할 수 있습니다.
+
 왕복이라면 가는 날을 고른 뒤 **당일, 1박, 2박, 3박** 중 하나를 누르거나 오는 날을 직접 지정합니다. 당일에 돌아올 배가 없으면 **다음 날 조회**로 다음 일정을 확인할 수 있습니다.
 
 <table>
@@ -285,4 +287,4 @@ node tests/flow.cjs
 
 README와 보고서 이미지는 이 프로젝트를 실행해 캡처한 화면입니다. 선사 명칭과 원본 사진의 권리는 각 권리자에게 있습니다. 3D 렌더링에는 [Three.js와 동봉된 MIT 라이선스](dist/three-license.txt)를 사용했습니다.
 
-**[8쪽 보고서 열기](docs/report.pdf)** · [편집용 HTML](docs/report.html) · [화면 측정 기록](docs/mobile-metrics.json)
+**[14쪽 보고서 열기](docs/report.pdf)** · [편집용 HTML](docs/report.html) · [화면 측정 기록](docs/mobile-metrics.json)

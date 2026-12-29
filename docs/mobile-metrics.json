@@ -365,5 +365,106 @@
     }
   ],
   "beforeVersion": "v3",
-  "afterVersion": "4차 시안 · 선박 미리보기 포함"
+  "afterVersion": "4차 시안 · 선박 미리보기 포함",
+  "bookingUIRecheck": {
+    "version": "9cfd37c",
+    "screenCSSPixels": [
+      390,
+      844
+    ],
+    "fixedLocalTime": "2026-12-29T11:00:00+09:00",
+    "conditions": "Chrome, 성인 1명, 목포 출발, 양 구간 첫 항차 일반실",
+    "positions": [
+      {
+        "stage": "편도 첫 화면",
+        "actions": [
+          {
+            "label": "인원·옵션",
+            "y": 786,
+            "bottom": 832
+          },
+          {
+            "label": "항차 조회",
+            "y": 785,
+            "bottom": 833
+          }
+        ]
+      },
+      {
+        "stage": "왕복 전환 직후",
+        "actions": [
+          {
+            "label": "인원·옵션",
+            "y": 786,
+            "bottom": 832
+          },
+          {
+            "label": "항차 조회",
+            "y": 785,
+            "bottom": 833
+          }
+        ]
+      },
+      {
+        "stage": "왕복 항차 선택 후",
+        "actions": [
+          {
+            "label": "가는 편",
+            "y": 786,
+            "bottom": 832
+          },
+          {
+            "label": "오는 편",
+            "y": 786,
+            "bottom": 832
+          },
+          {
+            "label": "요금 확인",
+            "y": 785,
+            "bottom": 833
+          }
+        ]
+      },
+      {
+        "stage": "요금 확인 후",
+        "actions": [
+          {
+            "label": "항차로",
+            "y": 786,
+            "bottom": 832
+          },
+          {
+            "label": "결제·동의",
+            "y": 785,
+            "bottom": 833
+          }
+        ]
+      },
+      {
+        "stage": "필수 약관 동의 후",
+        "actions": [
+          {
+            "label": "항차로",
+            "y": 786,
+            "bottom": 832
+          },
+          {
+            "label": "테스트 결제",
+            "y": 785,
+            "bottom": 833
+          }
+        ]
+      }
+    ],
+    "disclosureCheck": {
+      "scope": "왕복 일반·차량 여객만에서 승객별 할인과 자전거 수량 입력란을 모두 보기 위한 메뉴 펼치기 횟수, 스크롤과 수량 선택 제외",
+      "fields": [
+        "fare:adult0",
+        "bikes"
+      ],
+      "previous": "e535f23",
+      "previousOpenActions": 2,
+      "currentOpenActions": 0
+    }
+  }
 }
